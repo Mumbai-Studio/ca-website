@@ -1125,6 +1125,16 @@ a.nlcard .lk{display:inline-block}
 .ppq::before{content:"";position:absolute;inset:-34px -48px;z-index:-1;background:radial-gradient(closest-side,rgba(10,10,12,.46),rgba(10,10,12,0));pointer-events:none}
 .cap .ppq{opacity:1;transform:none}
 @media (max-width:700px){.ppq{top:calc(var(--hdr) + 28px);left:var(--gut);max-width:none}}
+/* 30 November 2026 (Mujib): Explore More Featured, the white page after Recognized internationally on Home */
+.xm{background:#fff;color:var(--ink);min-height:100vh;min-height:100svh;box-sizing:border-box;padding:calc(var(--hdr) + 16px) var(--gut) clamp(14px,3vh,56px);display:grid;place-items:center;text-align:center}
+.xm-in{display:grid;justify-items:center;gap:clamp(12px,2.3vh,30px)}
+.xm-b{appearance:none;background:none;cursor:pointer;border:2px solid var(--crimson);border-radius:0;color:var(--ink);font:700 clamp(21px,min(2.3vw,3.9vh),36px)/1 var(--body);padding:.62em 1.5em .68em;letter-spacing:.01em}
+.xm-b:hover,.xm-b:focus-visible{background:var(--crimson);color:#fff}.xm-b:hover .xm-i,.xm-b:focus-visible .xm-i{color:#fff}.xm-b:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.xm-i{font-style:italic;color:var(--crimson);animation:cnowblink 1.6s ease-in-out infinite}.cap .xm-i,html.mheld .xm-i{animation:none!important}
+.xm-t{margin:0;font:700 clamp(18px,min(1.7vw,3.1vh),27px)/1.25 var(--body)}.xm-t span{display:block;margin-bottom:.25em;font-weight:400}
+.xm-l{display:grid;justify-items:center}
+.xm-l a{color:var(--crimson);text-decoration:none;font-size:clamp(28px,min(9.4vw,5.7vh),72px);line-height:.92;padding:0 0 3px}.xm-l a i{font-style:italic}
+.xm-l a:hover,.xm-l a:focus-visible{color:var(--crimson-deep);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
 /* awards panel: plain crimson, no image */
 .rec{background:var(--crimson)}
 .rec .bgs,.rec .ov{display:none}
@@ -5751,6 +5761,16 @@ function home() {
       <p style="margin-top:24px"><a class="lk" href="#awards">All awards →</a></p>
     </div>
   </section>
+  <!-- 30 November 2026 (Mujib, from his sketch; patch explore1): a white page after the Awards page. The box goes on to the next featured project;
+       the list, in the menu's red type, opens the site's main pages (Research is the Collaborative Lab, Collaborative Logs the LinkedIn
+       newsletter, Newsletters the sign-up page, Studio Now the News page) -->
+  <section class="xm" data-tone="light" aria-label="Explore more featured projects">
+    <div class="xm-in">
+      <button type="button" class="xm-b" data-xm>Explore <i class="xm-i">More Featured</i></button>
+      <p class="xm-t"><span>or</span>Go to</p>
+      <nav class="xm-l dsp" aria-label="Sections of the site"><a href="#studio">Studio</a><a href="#work">Work</a><a href="#expertise">Expertise</a><a href="#awards">Awards</a><a href="#lab">Research</a><a href="https://www.linkedin.com/newsletters/collaborative-logs-7413949544054530048/" target="_blank" rel="noopener">Collaborative Logs</a><a href="#lab-newsletters">Newsletters</a><a href="#news">Studio <i>Now</i></a><a href="#contact">Contact</a></nav>
+    </div>
+  </section>
   ${C.panels.slice(recAt).map((x, i) => panel(x, recAt + i)).join('')}
   <!-- review of 24 October: Objects that grow out of architecture, then Expertise, then Speculative Futures -->
   <a class="pp" href="#x-products-and-objects" data-tone="dark" data-pp aria-label="Objects that grow out of architecture: Products and Objects">
@@ -6857,6 +6877,9 @@ function capAgain(hero, go) {
   ln.forEach(z => { z.style.transition = 'none'; }); rv.classList.add('pre'); hero.classList.remove('settled', 'clear'); rv.offsetWidth;
   ln.forEach(z => { z.style.transition = ''; }); requestAnimationFrame(() => rv.classList.remove('pre')); go();
 }
+/* 30 November 2026 (patch explore1): the Explore More Featured box on Home scrolls to the section after its own, the next featured project */
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-xm]'); if (!b) return;
+  const nx = b.closest('section').nextElementSibling; if (nx) nx.scrollIntoView({ behavior: OSRM || RM ? 'auto' : 'smooth', block: 'start' }); });
 function heroInit() {
   const hero = $('.hero'); if (!hero) return;
   const bgs = $$('.hero .bg'), cap = $('.hero .reel'), def = $('.hero .def');
