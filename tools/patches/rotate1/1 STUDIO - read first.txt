@@ -1,0 +1,37 @@
+Patch 2026-11-30-rotate1: one package for the host, with the Design Snippet in four sets, the three home captions, and patch forms1
+
+Send the zip to the host as usual. It holds no password or key of the studio's accounts (patch newsletter1 stays private). It
+replaces the forms1 zip: if the host has not uploaded forms1 yet, this one alone is enough.
+
+1. Design Snippet
+- Four sets. Set 1 is the live set with The Sheet in place of The Screen. The page and the PDF keep their addresses.
+- The header no longer has "Download PDF", on laptop and phone. It stays on the cover and as the red PDF button.
+- The server changes the set on the first day of each quarter, by itself. Set 1 runs until 31 December 2026.
+- The order was drawn once, at random, with no set twice in a row:
+            Jan-Mar  Apr-Jun  Jul-Sep  Oct-Dec
+    2027    Set 2   Set 4   Set 1   Set 3
+    2028    Set 2   Set 3   Set 1   Set 4
+    2029    Set 3   Set 4   Set 3   Set 4
+    2030    Set 3   Set 1   Set 3   Set 1
+    2031    Set 4   Set 1   Set 2   Set 4
+    2032    Set 3   Set 1   Set 3   Set 4
+    2033    Set 2   Set 3   Set 1   Set 4
+    2034    Set 3   Set 4   Set 3   Set 1
+    2035    Set 2   Set 1   Set 3   Set 2
+    2036    Set 1   Set 2   Set 1   Set 2
+- Each cover carries a small "Set 0N" tag, on the page and in the PDF, so a submission shows which set it answers. A candidate
+  who downloaded the PDF in one quarter may send it in the next: the tag tells you.
+- With Cloudflare's cache, a new set can take up to four hours to appear on the first day of a quarter.
+- The sets that are not showing cannot be opened by their own address.
+- Not done: the exercises were not searched for on YouTube and similar platforms. The Field and The Facade (Set 1) use
+  techniques that are widely taught.
+- To change an exercise, a set or the order later, a new patch is needed.
+
+2. Home page
+- Three captions: "Design beyond the brief", "Architecture is a collaborative act of discovery" and "Architecture collaborated
+  and co-authored". One is drawn each time the site is opened, and again each time a visitor scrolls back to the top of the home
+  page; never the same twice in a row.
+- A reload inside the same visit (when the logo screen does not play) keeps "Design beyond the brief", so the title never
+  jumps on screen. Returning to Home from another page of the site draws a new caption.
+- Search engines keep reading "Design beyond the brief" as the page's heading.
+- Page speed and the animations are as before: the first paint and the layout measurements were the same with each caption.

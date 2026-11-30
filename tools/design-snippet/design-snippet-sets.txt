@@ -1,0 +1,275 @@
+#SET 1|Live now, December 2026 to February 2027
+@01·A|The Rods|Fifty rods. Create anything with them.|Live
+H|20 rods of 1000 mm, 20 of 750 mm and 10 of 500 mm, all 50 mm in diameter.
+S|Create anything with it, but
+-|Use every rod. Cut none.
+-|It stands on its own.
+-|Someone can sit on it, in it or under it.
+S|The model
+-|Model it in Rhino.
+-|If you can, build it in Grasshopper, with one slider that changes the design.
+-|Show it from eye level, the way someone would first meet it.
+@01·B|The Sheet|One sheet of plywood. Ten straight cuts. Nothing left over.|New, replaces The Screen
+H|One sheet, 1220 × 2440 mm, 18 mm thick, and a saw that cuts straight lines only.
+S|The object
+-|No more than ten cuts. Each cut is one straight line.
+-|Every piece is used. There are no offcuts.
+-|Pieces join by slots only, each slot 18 mm wide. No glue, no screws.
+-|Two people can sit on it at the same time.
+-|It comes apart and stacks flat, no thicker than 150 mm.
+S|The model
+-|Model it in Rhino, assembled and taken apart.
+-|Draw the sheet flat, with the cuts numbered in the order you would make them.
+-|If you can, build it in Grasshopper, with one slider that changes the design while the sheet stays fully used.
+-|Show how it goes together in four steps.
+@02·A|The Kit|Create anything with it. Use every piece.|Live
+H|30 rods of 1000 mm, 30 of 750 mm and 20 of 500 mm, all 50 mm in diameter, and 12 plates of 600 × 600 mm.
+S|Create anything with it, but
+-|Use every piece. Cut none.
+-|It touches the ground at no more than three points.
+-|One person can stand upright inside or under it (2100 mm clear).
+-|Every rod meets at least two other pieces.
+S|The script
+-|One Grasshopper definition builds the whole thing.
+-|A single slider must give at least three different versions that still obey all four rules.
+-|A panel shows the live count of each piece used.
+@02·B|The Field|A wall 6000 mm long and 3000 mm high.|Live
+H|A point, which is a person walking past, and a curve, which is anything you want it to be.
+S|The wall
+-|Build it from one repeated component no bigger than 300 × 300 × 300 mm. Minimum 400 pieces.
+-|The component changes (turn, opening, depth, your call) in response to the point and the curve.
+-|Somewhere the wall is fully closed. Somewhere it is at least 70% open.
+S|The script
+-|Move the point or redraw the curve and the wall updates.
+-|Every component is numbered.
+-|All pieces are laid flat for cutting from 1220 × 2440 mm sheets, and the script reports how many sheets you need.
+@03·A|The Canopy|A canopy 8 × 8 m, cut from flat sheets.|Live
+H|18 mm birch plywood in 1220 × 2440 mm sheets, a CNC router with a 6 mm cutter, and M8 bolts, as many as you need.
+S|The canopy
+-|It covers 8 × 8 m on plan, with at least 2400 mm clear below, on no more than three supports.
+-|Every part is cut flat from one sheet. At least 150 parts.
+-|Parts join by slots, notches or bolts. No glue, no nails.
+-|The nest uses at least 70% of each sheet.
+S|The script
+-|Every part carries an ID that says where it sits. The script engraves it on the part and prints it on the drawings.
+-|It nests all parts 6 mm apart and reports the sheets used and the yield.
+-|Change the canopy’s form and the parts, IDs, nest and drawings all update.
+@03·B|The Facade|A west facade in Riyadh, 30 m long and 12 m high.|Live
+H|A wall 30 × 12 m facing west in Riyadh (24.7° N), a panel module of your choice, and at least 600 panels.
+S|The facade
+-|Each panel opens or closes in response to the sun on that wall (Ladybug, or your own calculation).
+-|No more than 12 panel types. Every panel within 5 mm of its ideal shape, or a tolerance you justify.
+-|The data tree has one branch per floor and one item per panel: {floor;bay}.
+S|The script
+-|It writes a panel schedule (CSV): ID, type, position, rotation and deviation.
+-|It rebuilds the whole facade from that CSV alone.
+-|It reports how many panels of each type, and what a thirteenth type would save.
+#SET 2|Proposed for March to May 2027
+@01·A|The Bricks|One hundred and twenty bricks. No mortar. Create anything with them.|New
+H|120 bricks, each 230 × 110 × 75 mm.
+S|Create anything with them, but
+-|Use every brick. Cut none.
+-|Every brick rests on the ground or on at least two bricks below it.
+-|It stands on its own, with no glue and no mortar.
+-|Someone can walk through it, or lean on it.
+S|The model
+-|Model it in Rhino.
+-|If you can, build it in Grasshopper, with one slider that changes the design.
+-|Show it from eye level, the way someone would first meet it.
+@01·B|The Shadow|Nine rods whose shadows draw a square, once a day.|New
+H|Nine straight rods, each 1000 mm long, on a flat ground 3 × 3 m in Mumbai (19° N), on 21 March.
+S|The object
+-|At 16:00 the shadows of the rods form one closed square on the ground.
+-|At 10:00 and at 13:00 they do not.
+-|Every rod touches the ground. None lies flat on it.
+-|Use all nine rods. Cut none.
+S|The model
+-|Model it in Rhino with the sun set to the place, date and time.
+-|Show the plan with shadows at 10:00, 13:00 and 16:00, side by side.
+-|If you can, build it in Grasshopper, so that changing the hour moves the shadows.
+@02·A|The Loop|Twenty-four arcs. One closed loop.|New
+H|24 identical plywood arcs, each a quarter circle of 600 mm radius, 100 mm wide and 18 mm thick, and 48 bolts.
+S|Create anything with them, but
+-|Use every arc. Cut none.
+-|Arcs join end to end. The whole thing is one closed loop with no free ends.
+-|It touches the ground at no more than four points.
+-|Somewhere it passes over a standing person (2100 mm clear).
+S|The script
+-|One Grasshopper definition builds the whole thing.
+-|A single slider must give at least three different versions that still obey all four rules.
+-|A panel shows the gap between the first and the last arc. It must read zero.
+@02·B|The Library|A wall of shelves, 3600 mm long and 2400 mm high, built for 240 books.|New
+H|18 mm plywood boards, and a list of 240 books that you write: each with a height (150 to 420 mm) and a thickness (8 to 60 mm).
+S|The wall
+-|Every book stands upright in a compartment no more than 30 mm taller than itself.
+-|The books follow an order you choose. Sorting by height is not an order.
+-|No shelf runs more than 800 mm without a vertical support.
+-|No compartment is left more than a quarter empty.
+S|The script
+-|It reads the list (CSV) and builds the wall. Change the list and the wall updates.
+-|Every board is numbered.
+-|It reports the total length of board used, and the cut list.
+@03·A|The Bridge|A footbridge spanning 6 m, built from short timber.|New
+H|Timber of 45 × 95 mm in lengths of 2400 mm, no more than 60 lengths, and M10 bolts, as many as you need.
+S|The bridge
+-|It spans 6 m clear, with a deck 1200 mm wide.
+-|No member is longer than 2400 mm. Members join by bolts only.
+-|Under 3 kN/m² on the deck, the middle deflects less than 24 mm (Karamba3D, or your own calculation).
+-|No more than 10% of the timber is wasted.
+S|The script
+-|Every member carries an ID that says where it sits, and its drilling positions.
+-|It assigns every member to a stock length and reports the lengths used and the waste.
+-|Change the span to 7 m and the members, IDs, cut list and drawings all update.
+@03·B|The Ceiling|An acoustic ceiling over a room of 12 × 18 m.|New
+H|A room 12 × 18 m and 4200 mm high, hanging points on a 600 mm grid, at least 500 vertical baffles, and three sources of sound that you place: a stage, a door and a noisy wall.
+S|The ceiling
+-|Each baffle is 100 to 600 mm deep, in response to its distance from the three sources.
+-|No more than 10 baffle depths.
+-|At least 3000 mm clear below every baffle.
+-|The data tree has one branch per row and one item per baffle: {row;position}.
+S|The script
+-|It writes a baffle schedule (CSV): ID, type, position, depth and hanger length.
+-|It rebuilds the whole ceiling from that CSV alone.
+-|It reports how many baffles of each type, the total area of material, and what six types instead of ten would cost in accuracy.
+#SET 3|Proposed for June to August 2027
+@01·A|The Cards|Forty cards. Slots only. Create anything with them.|New
+H|40 square plywood cards, each 400 × 400 mm and 9 mm thick, with one slot 100 mm deep at the middle of each edge.
+S|Create anything with them, but
+-|Use every card. Cut none. Add no slots.
+-|Cards join only slot to slot.
+-|It stands on its own.
+-|A child can crawl into it, or an adult can sit against it.
+S|The model
+-|Model it in Rhino.
+-|If you can, build it in Grasshopper, with one slider that changes the design.
+-|Show it from eye level, the way someone would first meet it.
+@01·B|The Weave|A woven screen, 1200 mm wide and 2400 mm high, with a rule of your own.|New
+H|Strips 50 mm wide and 3 mm thick: 24 vertical, each 2400 mm long, and 48 horizontal, each 1200 mm long.
+S|The screen
+-|Every strip goes over and under the others by a rule you write down in one sentence.
+-|Plain weave (over one, under one) is not allowed.
+-|No strip passes over more than three strips in a row.
+-|The pattern does not repeat within any eight neighboring strips.
+S|The model
+-|Draw the weave as a diagram: a grid of black and white squares.
+-|Model a part of it in Rhino, at least 12 × 12 strips, with the strips really going over and under.
+-|If you can, build it in Grasshopper, so that changing the rule changes the weave.
+@02·A|The Lattice|Thirty-six beams. Each one carried by two others.|New
+H|36 timber beams of 60 × 60 mm: twelve of 900 mm, twelve of 1500 mm and twelve of 2100 mm.
+S|Create anything with them, but
+-|Use every beam. Cut none.
+-|Only four beams touch the ground.
+-|Every other beam rests on exactly two beams.
+-|No more than two beams meet at any joint.
+-|It covers a plan of at least 3 × 3 m.
+S|The script
+-|One Grasshopper definition builds the whole thing.
+-|A single slider must give at least three different versions that still obey all five rules.
+-|A panel shows, for each beam, how many beams it rests on.
+@02·B|The Ramp|A ramp that rises 3 m across a plot of 12 × 12 m, around three trees.|New
+H|A flat plot of 12 × 12 m, a start at one corner on the ground, an end at the opposite corner 3 m up, and three trees that you place.
+S|The ramp
+-|It is 1500 mm wide and never steeper than 1:12.
+-|A level landing of 1500 mm follows every 9 m of slope.
+-|It stays at least 1000 mm clear of every tree trunk.
+-|It never crosses over itself with less than 2100 mm of headroom.
+S|The script
+-|Move a tree and the ramp finds a new route.
+-|It reports the total length, the number of landings and the steepest slope.
+-|It lays out the ramp’s side walls flat, numbered, ready to cut.
+@03·A|The Hull|A curved surface of 6 × 3 m, built from strips of thin plywood that bend one way only.|New
+H|3 mm birch plywood in 1220 × 2440 mm sheets, a CNC router with a 3 mm cutter, and cable ties.
+S|The hull
+-|A doubly curved surface of your design, covering at least 6 × 3 m.
+-|It is built from no more than 12 strips. Every strip bends in one direction only, with no stretching.
+-|No strip is further than 10 mm from the surface you designed.
+-|Every strip fits flat within one sheet, or is split with a joint you design.
+-|Neighboring strips are stitched through holes every 150 mm, and the holes meet.
+S|The script
+-|It unrolls every strip, with its stitching holes and an engraved ID.
+-|It nests the strips and reports the sheets used and the yield.
+-|It reports the largest gap between the strips and the designed surface.
+-|Change the surface and the strips, holes, nest and report all update.
+@03·B|The Mix|A residential tower of 24 floors with a mix of apartments to meet.|New
+H|A floor plate of 30 × 18 m with a core of 8 × 6 m, 24 floors, a facade bay of 3 m, and a sea to the west.
+S|The tower
+-|Three apartment types: two, three and four bays wide.
+-|Across the tower the mix is 40%, 40% and 20% by number, within two points.
+-|Every four-bay apartment faces the sea. No apartment faces only north.
+-|No two floors directly above one another have the same layout.
+-|The data tree has one branch per floor and one item per apartment: {floor;unit}.
+S|The script
+-|It writes an apartment schedule (CSV): ID, type, floor, bays, orientation and area.
+-|It rebuilds the whole tower from that CSV alone.
+-|It reports the mix achieved, floor by floor and in total.
+-|Change the target mix to 30%, 50% and 20% and the tower updates.
+#SET 4|Proposed for September to November 2027
+@01·A|The Fabric|One cloth, six poles, twelve pegs. Create anything with them.|New
+H|One piece of fabric, 3 × 6 m, six poles of 2400 mm, twelve pegs, and rope, as much as you need.
+S|Create anything with them, but
+-|Use the whole cloth. Do not cut it.
+-|Use every pole and every peg.
+-|At noon it shades four people sitting together.
+-|It stands in a light wind: every pole is held by the cloth or by a rope.
+S|The model
+-|Model it in Rhino.
+-|If you can, build it in Grasshopper, with one slider that changes the design.
+-|Show it from eye level, the way someone would first meet it.
+@01·B|The Tile|One tile of your own shape that covers a floor of 3 × 3 m.|New
+H|One tile shape, drawn by you, no larger than 400 × 400 mm, in two colors.
+S|The floor
+-|The tile is not a square, a rectangle, a triangle or a regular hexagon.
+-|Copies of the one tile cover the floor with no gaps and no overlaps.
+-|The tile may be turned, but not mirrored.
+-|At the walls, tiles are cut. Say how many whole tiles and how many cut tiles the floor needs.
+S|The model
+-|Draw one tile with its dimensions.
+-|Draw nine tiles together, to show how they lock.
+-|Draw the whole floor in Rhino, in two colors.
+-|If you can, build it in Grasshopper, with one slider that changes the tile while the floor stays closed.
+@02·A|The Hinge|Twelve triangles and eighteen hinges. It opens, and it folds flat.|New
+H|12 plywood panels, each an equilateral triangle with sides of 1200 mm and 12 mm thick, and 18 hinges, each joining two panels along a full edge.
+S|Create anything with them, but
+-|Use every panel and every hinge. Cut none.
+-|Folded, it is one flat stack, no wider than a single panel.
+-|Open, one person can sit inside or under it.
+-|Open, it rests on the ground along no more than three edges.
+S|The script
+-|One Grasshopper definition builds the whole thing.
+-|A single slider takes it from folded to open. No panel passes through another on the way.
+-|A panel shows the number of collisions at every step. It must read zero.
+@02·B|The Columns|Forty columns in a hall of 20 × 30 m with three doors.|New
+H|A hall of 20 × 30 m, 40 round columns of 400 mm diameter, and three doors that you place on its walls.
+S|The hall
+-|A straight path 2400 mm wide stays clear between every pair of doors.
+-|No two columns stand closer than 1500 mm, center to center.
+-|No point of the floor is further than 4500 mm from a column.
+-|The columns stand closest together where they are furthest from the paths.
+S|The script
+-|Move a door and the columns rearrange.
+-|Every column is numbered, with its coordinates in a list.
+-|It reports the narrowest clear path and the smallest and largest spacing between columns.
+@03·A|The Offcuts|A wall of 6000 × 2400 mm, built only from what is left in the workshop.|New
+H|An inventory of 80 plywood offcuts, 18 mm thick, that you write as a list (CSV): each a rectangle between 200 × 300 mm and 900 × 1200 mm, no two the same. Also a CNC router with a 6 mm cutter, and M8 bolts.
+S|The wall
+-|It stands on its own, 6000 mm long and 2400 mm high.
+-|Every part is cut from one named offcut. Nothing else is bought.
+-|At least 90% of the inventory, by area, ends up in the wall.
+-|Parts join by slots, notches or bolts. No glue, no nails.
+S|The script
+-|It reads the inventory and designs the parts to suit it, not the other way round.
+-|Every part carries an ID and the ID of its offcut, engraved on the part.
+-|It reports the offcuts used, the offcuts left, and the area wasted.
+-|Give it a different inventory of 80 offcuts and it builds a different wall that still obeys the rules.
+@03·B|The Sequence|A roof of 12 × 12 m, and the order in which to build it.|New
+H|A roof frame of 12 × 12 m on four columns, at least 200 straight members, and no more than six member lengths.
+S|The roof
+-|Every member is one of the six lengths.
+-|Members are placed one at a time. Each new member connects to the ground, or to at least two members already in place.
+-|At no step does any part of the frame hang free.
+-|The data tree has one branch per step and one item per member: {step;member}.
+S|The script
+-|It works out the assembly order and writes it as a schedule (CSV): step, ID, length type, start point and end point.
+-|It rebuilds the whole roof, in order, from that CSV alone.
+-|A slider plays the assembly from the first member to the last.
+-|It reports how many members of each length, and what a seventh length would save.

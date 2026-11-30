@@ -1,0 +1,21 @@
+{
+ "old": {
+  "site-7": "assets/site-7.9cfa19552823.js",
+  "load": "assets/load.d5d2dc3164e2.js",
+  "site-1": "assets/site-1.00e458b29d7b.css"
+ },
+ "new": {
+  "site-7": "assets/site-7.e4220037ceff.js",
+  "site-1": "assets/site-1.1688b6b91126.css",
+  "load": "assets/load.dffb9380a6b3.js"
+ },
+ "pages_compared": 85,
+ "home": [
+  [
+   "applied",
+   "insert",
+   "<section class=\"xm\" data-tone=\"light\" aria-label=\"Explore more featured projects\">\n    <div class=\"xm-in\">\n      <button"
+  ]
+ ],
+ "text": {}
+}
