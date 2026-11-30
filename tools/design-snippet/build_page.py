@@ -518,8 +518,8 @@ FOOT = f'<footer class="foot"><div class="w"><img class="pr-only ft-logo" src="/
 HTML = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="generator" content="Custom built and designed">
-<title>Design Snippet: careers at Collaborative Architecture, Mumbai and Riyadh</title>
-<meta name="description" content="The Design Snippet: design challenges in Rhino and Grasshopper, in three levels for interns, junior architects and advanced applicants who want to join Collaborative Architecture in Mumbai or Riyadh. Read them here or download them as PDFs.">
+<title>Design Snippet: careers at Collaborative Architecture</title>
+<meta name="description" content="The Design Snippet: design challenges in Rhino and Grasshopper, in three levels, for interns, junior architects and advanced applicants in Mumbai or Riyadh.">
 <meta name="author" content="Collaborative Architecture">
 <link rel="canonical" href="{SITE}design-snippet/">
 <meta name="theme-color" content="#A7182C">
@@ -533,7 +533,7 @@ HTML = f'''<!doctype html>
 <!--email_off-->
 <header class="top"><div class="w">
  <a class="brand" href="/"><img src="/img/logo-224.png" alt="" width="44" height="44"><span>Collaborative<br>Architecture</span></a>
- <nav><a class="bk mono" href="/studio/#careers">Careers</a><a class="bk mono" href="#index">Index</a><a class="dl" href="{PDF}" download>Download PDF <span aria-hidden="true">&#8595;</span></a></nav>
+ <nav><a class="bk mono" href="/studio/#careers">Careers</a><a class="bk mono" href="#index">Index</a></nav>
 </div></header>
 <main>
 <div class="pg">

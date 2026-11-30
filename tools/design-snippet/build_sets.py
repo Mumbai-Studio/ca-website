@@ -2,13 +2,18 @@
 """Design Snippet in four rotating sets (draft, 29 November 2026). One page and one 12-page A4 PDF per set, with the structure,
 layout and print styles of the live page (build_page.py, which this script runs with another set of exercises and a slight
 change of colour). Set 1 is the live set with The Sheet in place of The Screen.
-Usage: build_sets.py <sets.txt> <out dir>     (needs Chrome for the PDFs)"""
+Usage: build_sets.py <sets.txt> <out dir>          drafts that stand on their own (fonts and logo inside each file)
+       build_sets.py <sets.txt> <out dir> site     the files for the site (30 November 2026): design-snippet/index.html and its PDF
+                                                   are Set 1; design-snippet/sets/ holds Sets 2 to 4, which the server shows in
+                                                   their quarter at the same two addresses (tools/patches/make_patch_rotate1.py)
+Needs Chrome for the PDFs."""
 import sys, os, re, math, random, base64, subprocess, html
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PUB = os.path.join(HERE, '..', '..', 'public')
 SRC = open(os.path.join(HERE, 'build_page.py'), encoding='utf-8').read()
 SETS_TXT, OUT = sys.argv[1], sys.argv[2]
+SITE_MODE = len(sys.argv) > 3 and sys.argv[3] == 'site'
 
 # ============================== drawings of the new exercises (generated, schematic, "one way of many") ==============================
 def svg(cls, w, h, body, label):
@@ -378,7 +383,7 @@ for n in (1, 2, 3, 4):
             d['snips'][si] = dict(code='AB'[si], name=b['name'], brief=e(b['brief']), dg=DRAW[b['name']], have=e(b['have']),
                                   b1=(e(b['secs'][0][0]), [e(x) for x in b['secs'][0][1]]), b2=(e(b['secs'][1][0]), [e(x) for x in b['secs'][1][1]]))
         if li_ == 2 and n in FAB: assert d['send'][1].startswith('The fabrication set.'); d['send'][1] = FAB[n]
-    ns['PDF'] = pdf_name
+    if not SITE_MODE: ns['PDF'] = pdf_name
     out_html = os.path.join(OUT, f'design-snippet-set-{n:02d}.html')
     t2 = tail.replace("DV = '\\n'.join(division(d) for d in DIVS)", "CSS = CSS + EXTRA_CSS\nDV = '\\n'.join(division(d) for d in DIVS)")
     t2 = t2.replace("open(sys.argv[1], 'w', encoding='utf-8').write(HTML)", '')
@@ -386,15 +391,25 @@ for n in (1, 2, 3, 4):
     ns['EXTRA_CSS'] = NX_CSS + THEME[n]['css']
     exec(compile(t2, 'build_page.py', 'exec'), ns)
     H = ns['HTML']
+    assert H.count('Download PDF') == 1 and '<a class="dl" ' not in H      # 30 November 2026 (Mujib): no Download PDF in the header
+    H = H.replace('<p class="mono">Careers &#183; Mumbai | Riyadh</p>', f'<p class="mono">Careers &#183; Mumbai | Riyadh<span class="setmk">Set {n:02d}</span></p>', 1)
+    assert H.count('class="setmk"') == 1
+    SITE_H = H
     # the draft stands on its own: fonts and logo inside the file, links to the live site in full, the PDF beside it
     H = H.replace('<link rel="stylesheet" href="/fonts/ca-fonts.css">', f'<style>{FONTS}</style>')
     H = H.replace('/img/logo-224.png', uri('img/logo-224.png', 'image/png')).replace('/img/logo-640.png', uri('img/logo-640.png', 'image/png'))
     H = H.replace('href="/studio/#careers"', 'href="https://collaborativearchitecture.com/studio/#careers"').replace('class="brand" href="/"', 'class="brand" href="https://collaborativearchitecture.com/"')
     H = H.replace('<link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">', '<meta name="robots" content="noindex">')
-    H = H.replace('<p class="mono">Careers &#183; Mumbai | Riyadh</p>', f'<p class="mono">Careers &#183; Mumbai | Riyadh<span class="setmk">Set {n:02d}</span></p>', 1)
-    H = H.replace('<title>Design Snippet:', f'<title>Draft, set {n:02d} &#183; Design Snippet:', 1)
+    if not SITE_MODE: H = H.replace('<title>Design Snippet:', f'<title>Draft, set {n:02d} &#183; Design Snippet:', 1)
     assert 'href="/' not in H.replace('href="/design-snippet/', '') and 'src="/' not in H, n
     open(out_html, 'w', encoding='utf-8').write(H)
-    subprocess.run(['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu', '--no-pdf-header-footer', f'--print-to-pdf={os.path.join(OUT, pdf_name)}',
+    pdf_out = os.path.join(OUT, pdf_name)
+    if SITE_MODE:
+        d0 = os.path.join(OUT, 'design-snippet'); os.makedirs(os.path.join(d0, 'sets'), exist_ok=True)
+        site_html = os.path.join(d0, 'index.html') if n == 1 else os.path.join(d0, 'sets', f'set-{n:02d}.html')
+        pdf_out = os.path.join(d0, 'Collaborative-Architecture-Design-Snippet.pdf') if n == 1 else os.path.join(d0, 'sets', f'Collaborative-Architecture-Design-Snippet-Set-{n:02d}.pdf')
+        open(site_html, 'w', encoding='utf-8').write(SITE_H)
+    subprocess.run(['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu', '--no-pdf-header-footer', f'--print-to-pdf={pdf_out}',
                     '--virtual-time-budget=5000', 'file://' + os.path.abspath(out_html)], check=True, capture_output=True)
-    print('set', n, [b['name'] for b in S['b']], os.path.getsize(out_html))
+    if SITE_MODE: os.remove(out_html)
+    print('set', n, [b['name'] for b in S['b']], os.path.getsize(pdf_out))

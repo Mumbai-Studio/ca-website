@@ -734,6 +734,8 @@ div.done{border-top:4px solid var(--crimson);background:var(--fog);padding:28px;
 .d-l{font-size:clamp(35px,6.75vw,112px)}
 .d-m.s75{font-size:clamp(27px,4.5vw,72px)}
 .hero h1 .dsp{font-size:clamp(51px,12vw,200px)}
+/* 30 November 2026: the two longer home captions take a smaller size, so their longest line fits like "Design beyond" */
+.hero h1.cp-l .dsp{font-size:clamp(34px,8.2vw,137px)}.hero h1.cp-m .dsp{font-size:clamp(39px,9.2vw,154px)}
 .hero.settled h1,.hero h1.settled{transform:scale(.6)}
 @media (max-width:760px){.hero.settled h1{transform:scale(.6)}}
 .ps .nm{font-size:clamp(42px,11.25vw,195px)}
@@ -5718,7 +5720,7 @@ function home() {
     ${reelOrder.map((r, i) => `<div class="bg${i ? '' : ' on'}${r.vid ? ' vbg' : ''}" ${homePic('reel:' + r.s, (r.mimg && matchMedia('(max-width:700px)').matches && r.mimg) || F0(r.vid) || r.img, `${r.t}, ${r.p}`, r.fpm)}>${r.vid && !CAP && !PRE ? `<video class="hv" muted playsinline preload="none" aria-hidden="true"></video>` : ''}</div>`).join('')}
     <div class="shade"></div>
     <div class="hero-in">
-      <h1>${lines('Design beyond|the brief', 'dsp')}</h1>
+      <h1${capPick() ? ` class="${HOME_CAPS[capNow][1]}"` : ''}>${lines(HOME_CAPS[capNow][0], 'dsp')}</h1>
       <p class="def"><span class="hero-k">${esc(C.heroKicker)}</span>${esc(C.heroSentence)}</p>
       <div class="hero-foot">${socialLinks()}<a class="mono reel" href="${r0.s ? '#p-' + r0.s : '#work'}"><span>${esc(r0.t)}</span></a><span class="mono cue"><i></i>Scroll</span></div>
     </div>
@@ -6837,6 +6839,24 @@ function notFound() {
 let cleanup = [];
 const heroReady = new Set();
 const heroPre = el => { if (!el || !el.dataset.bg || el._pre) return; el._pre = 1; const ok = () => heroReady.add(el); sharpen(el).then(ok, ok); };
+/* 30 November 2026 (Mujib, patch rotate1): Home has three captions. One is drawn each time the site is opened and each time the visitor
+   comes back to the top of Home, never the same twice in a row. The stored page keeps "Design beyond the brief": when that caption is
+   already on screen (a reload inside a visit, no preloader over it) it stays, so the text never jumps and the first paint is unchanged. */
+const HOME_CAPS = [['Design beyond|the brief', ''], ['Architecture is|a collaborative act|of discovery', 'cp-l'], ['Architecture|collaborated and|co-authored', 'cp-m']];
+let capNow = -1;
+function capPick() {
+  if (CAP || PRE || (capNow < 0 && document.querySelector('.hero h1') && !document.documentElement.classList.contains('pl-boot'))) return capNow = 0;
+  let k = Math.random() * 3 | 0; if (k === capNow) k = (k + 1 + (Math.random() * 2 | 0)) % 3;
+  return capNow = k;
+}
+/* back at the top of Home: the next caption comes in with the site's own line rise, then settles and leaves as before */
+function capAgain(hero, go) {
+  const h = hero.querySelector('h1'); if (!h) return;
+  capPick(); h.className = HOME_CAPS[capNow][1]; h.innerHTML = lines(HOME_CAPS[capNow][0], 'dsp');
+  const rv = h.querySelector('.rv'), ln = [...h.querySelectorAll('.ln>span')];
+  ln.forEach(z => { z.style.transition = 'none'; }); rv.classList.add('pre'); hero.classList.remove('settled', 'clear'); rv.offsetWidth;
+  ln.forEach(z => { z.style.transition = ''; }); requestAnimationFrame(() => rv.classList.remove('pre')); go();
+}
 function heroInit() {
   const hero = $('.hero'); if (!hero) return;
   const bgs = $$('.hero .bg'), cap = $('.hero .reel'), def = $('.hero .def');
@@ -6859,7 +6879,8 @@ function heroInit() {
     if (!v.getAttribute('src')) { v.preload = 'auto'; v.src = A(r.vidm && matchMedia('(max-width:700px)').matches ? r.vidm : r.vid); v.load(); }   // fetched while the picture shows
     vt = setTimeout(start, (r.delay != null ? r.delay : 1.5) * 1000); return true; };   // delay: 0 starts the film at once (31 October 2026)
   // the film rests while the hero is off screen, and goes on when the visitor comes back to it
-  const ho = new IntersectionObserver(es => es.forEach(e => { if (turning()) return; seen = e.isIntersecting && e.intersectionRect.height > 1; if (vp) { if (seen) vp.play().catch(() => {}); else vp.pause(); } }), { threshold: [0, .2] });   // 31 October 2026: plays on while it glides away
+  const ho = new IntersectionObserver(es => es.forEach(e => { if (turning()) return; seen = e.isIntersecting && e.intersectionRect.height > 1; if (vp) { if (seen) vp.play().catch(() => {}); else vp.pause(); }
+    if (!e.isIntersecting) hero._aw = 1; else if (hero._aw) { hero._aw = 0; n = 0; clearTimeout(t1); capAgain(hero, go); } }), { threshold: [0, .2] });   // 31 October 2026: plays on while it glides away
   ho.observe(hero);
   cleanup.push(() => { ho.disconnect(); clearTimeout(vt); bgs.forEach(b => { const v = b.querySelector('video.hv'); if (v) { v.onended = null; v.onerror = null; v.pause(); v.removeAttribute('src'); } }); });
   const tick = () => {
