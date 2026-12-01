@@ -1,0 +1,40 @@
+Patch 2026-12-01-press1: one package for the host. "Request the press kit" on the Media Hub now writes to
+publications@collaborativearchitecture.com
+
+Send the zip to the host as usual. It holds no password or key of the studio's accounts. The live site already has
+everything up to 30 November (version 2026-11-30-explore1); this patch changes the press kit address only, and its note to the
+host lists the Cloudflare settings that are still open.
+
+What was checked on the live site on 1 December 2026
+
+Email addresses
+- A test email was sent from mujib@ to each of press@, enquiry@, publications@, studio@, vendors@ and newsletter@. None came
+  back as undeliverable. studio@ and vendors@ answered with their automatic replies. Please look in the press@, enquiry@,
+  publications@ and newsletter@ inboxes for the message "Mailbox test 1 Dec 2026" to confirm each one arrives where you expect.
+- The contact form: a test inquiry sent that morning (type Consultants) went out through Google from press@ and reached enquiry@.
+- DNS: Google's mail records, SPF and DKIM are now in place, with Mailchimp's DKIM records. DMARC is set to "none".
+- The contact form's types go to: Client, Consultants, Research: enquiry@. Career: studio@ (shown as an address, no form).
+  Vendors: vendors@. Newsletter notices: newsletter@. Press kit: publications@ (after this patch).
+- The forms could not be submitted in the test, because the Cloudflare check now blocks any submission that has not passed it.
+  That is the check working. To test a form end to end, send one inquiry of each type from a normal browser.
+
+Inquiries that may never have reached you
+- The host's copy of the form's log holds 11 inquiries from 23 to 30 November (3 Career, 4 Vendors, 2 Client, 1 Consultants,
+  1 Research). Those sent before the email fix went up were handed to the server's own mail and probably did not arrive.
+  They are in "Website-inquiries-November-2026.csv" with names, contacts and messages: please compare with the inboxes and
+  answer any that were missed. One of them is the studio's own test.
+- "Newsletter-sign-ups-November-2026.csv" lists 5 sign-ups. Three were made before Mailchimp was connected and are not in
+  the Mailchimp audience: one is a visitor, who can be invited to subscribe again; two are the studio's own tests.
+- Both files hold visitors' personal details. Keep them inside the studio.
+
+Cloudflare
+- Working: the security check on both forms, the closed private files, HTTPS, the redirects of old addresses.
+- Not set yet: pages are not cached at Cloudflare's edge. Each page takes about 0.44 seconds to start arriving; with the cache
+  rule it would take about 0.12 seconds, like the scripts and pictures. This is the largest speed gain left and it is a
+  setting in Cloudflare, not a change to the site. The host note gives the rule.
+- To change: Browser Cache TTL to "Respect Existing Headers", so the Design Snippet PDF is always the current quarter's.
+
+Links and code
+- All 149 pages in the sitemap opened, and all 649 internal links, pictures, films, PDFs and files they point to answered
+  correctly. No broken internal link was found. Links to other websites were not tested.
+- All script files pass a syntax check and no page gave a script error. No animation was changed.
