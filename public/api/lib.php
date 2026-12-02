@@ -52,6 +52,12 @@ function ca_config(): array {
     $cfg['google'] = ['host' => trim((string) ($mail['smtp_host'] ?? '')) ?: 'smtp.gmail.com', 'accounts' => $acc,
         'fallback' => (filter_var($fbUser, FILTER_VALIDATE_EMAIL) && $fbPass !== '') ? ['user' => strtolower($fbUser), 'pass' => $fbPass] : null,
         'check_key' => trim((string) ($mail['check_key'] ?? ''))];
+    // 2 December 2026 (Mujib, patch sender1): the form emails that go out through the fallback account (press@) carry the sender
+    // websitemails@, an alias of press@, so each mailbox can file the website's emails by their sender. 'send_as' in api/mail.php
+    // names another alias, or '' to send as the account itself. Until the alias exists in Google (and is listed under "Send mail
+    // as" in press@), Google replaces it with the account's own address and the email is delivered all the same.
+    $sendAs = array_key_exists('send_as', $mail) ? strtolower(trim((string) $mail['send_as'])) : 'websitemails@collaborativearchitecture.com';
+    $cfg['google']['send_as'] = filter_var($sendAs, FILTER_VALIDATE_EMAIL) ? $sendAs : '';
     return $cfg;
 }
 
@@ -184,6 +190,13 @@ function ca_keep(string $kind, array $record): void {
 
 function ca_mime(string $s): string { return preg_match('/[^\x20-\x7E]/', $s) ? '=?UTF-8?B?' . base64_encode($s) . '?=' : $s; }
 
+/* 2 December 2026 (patch sender1): the sender address for an email that the Google account $user sends: the alias websitemails@
+   when $user is the fallback account (the alias is an address of that account only), else the account itself */
+function ca_send_as(string $user): string {
+    $g = ca_config()['google'];
+    return ($g['send_as'] !== '' && $g['fallback'] && strtolower($user) === $g['fallback']['user']) ? $g['send_as'] : $user;
+}
+
 /* Send one plain-text message: through SMTP when config.php gives a server (recommended: Google Workspace), else PHP mail() */
 /* 21 November 2026: $as sends with another sender and mail account than config.php's: the newsletter's own (newsletter@ through press@),
    so newsletter mail never goes through enquiry@. Keys: from_email, from_name, smtp (as in config.php). */
@@ -199,7 +212,7 @@ function ca_mail(array $to, string $subject, string $text, string $replyTo = '',
     // would rewrite any other From address), the newsletter's own sender (newsletter@, an alias of press@) excepted
     if (!isset($as['smtp']) && ($acct = ca_google_account($to[0]))) {
         $cfg['smtp'] = ['host' => ca_config()['google']['host'], 'port' => 465, 'secure' => 'ssl', 'user' => $acct['user'], 'pass' => $acct['pass']];
-        if (!isset($as['from_email'])) $cfg['from_email'] = $acct['user'];
+        if (!isset($as['from_email'])) $cfg['from_email'] = ca_send_as($acct['user']);
     } elseif ($noServer) $cfg['smtp'] = ['host' => ''];
     $from = ca_line($cfg['from_email']); $fromName = ca_line($cfg['from_name']);
     $replyTo = filter_var(ca_line($replyTo), FILTER_VALIDATE_EMAIL) ? ca_line($replyTo) : '';
@@ -223,7 +236,7 @@ function ca_mail(array $to, string $subject, string $text, string $replyTo = '',
         $fb = ca_config()['google']['fallback'];
         if (!$ok && isset($acct) && $fb && $acct['user'] !== $fb['user']) {
             $first = $GLOBALS['ca_mail_error']; error_log('CA mail: ' . $acct['user'] . ' could not send (' . $first . '); trying ' . $fb['user']);
-            $smtp = ['user' => $fb['user'], 'pass' => $fb['pass']] + $smtp; $from = $fb['user'];
+            $smtp = ['user' => $fb['user'], 'pass' => $fb['pass']] + $smtp; $from = isset($as['from_email']) ? $fb['user'] : ca_send_as($fb['user']);
             $headers[0] = 'From: ' . ca_mime($fromName) . ' <' . $from . '>';
             $ok = ca_smtp($smtp, $from, array_merge($to, $cc), array_merge(['To: ' . implode(', ', $to), 'Subject: ' . $subject], $headers), $body);
             if ($ok) $GLOBALS['ca_mail_error'] = 'sent through ' . $fb['user'] . ' because ' . $acct['user'] . ' failed: ' . $first;

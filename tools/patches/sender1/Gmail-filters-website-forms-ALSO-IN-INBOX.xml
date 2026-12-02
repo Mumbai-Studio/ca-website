@@ -1,0 +1,74 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns='http://www.w3.org/2005/Atom' xmlns:apps='http://schemas.google.com/apps/2006'>
+  <title>Mail Filters</title>
+  <entry>
+    <category term='filter'></category>
+    <title>Mail Filter</title>
+    <content></content>
+    <apps:property name='from' value='websitemails@collaborativearchitecture.com OR press@collaborativearchitecture.com OR newsletter@collaborativearchitecture.com'/>
+    <apps:property name='subject' value='"Website inquiry" Client'/>
+    <apps:property name='label' value='Website forms/Client'/>
+    <apps:property name='shouldNeverSpam' value='true'/>
+    <apps:property name='shouldAlwaysMarkAsImportant' value='true'/>
+  </entry>
+  <entry>
+    <category term='filter'></category>
+    <title>Mail Filter</title>
+    <content></content>
+    <apps:property name='from' value='websitemails@collaborativearchitecture.com OR press@collaborativearchitecture.com OR newsletter@collaborativearchitecture.com'/>
+    <apps:property name='subject' value='"Website inquiry" Consultants'/>
+    <apps:property name='label' value='Website forms/Consultants'/>
+    <apps:property name='shouldNeverSpam' value='true'/>
+    <apps:property name='shouldAlwaysMarkAsImportant' value='true'/>
+  </entry>
+  <entry>
+    <category term='filter'></category>
+    <title>Mail Filter</title>
+    <content></content>
+    <apps:property name='from' value='websitemails@collaborativearchitecture.com OR press@collaborativearchitecture.com OR newsletter@collaborativearchitecture.com'/>
+    <apps:property name='subject' value='"Website inquiry" Research'/>
+    <apps:property name='label' value='Website forms/Research'/>
+    <apps:property name='shouldNeverSpam' value='true'/>
+    <apps:property name='shouldAlwaysMarkAsImportant' value='true'/>
+  </entry>
+  <entry>
+    <category term='filter'></category>
+    <title>Mail Filter</title>
+    <content></content>
+    <apps:property name='from' value='websitemails@collaborativearchitecture.com OR press@collaborativearchitecture.com OR newsletter@collaborativearchitecture.com'/>
+    <apps:property name='subject' value='"Website inquiry" Career'/>
+    <apps:property name='label' value='Website forms/Careers'/>
+    <apps:property name='shouldNeverSpam' value='true'/>
+    <apps:property name='shouldAlwaysMarkAsImportant' value='true'/>
+  </entry>
+  <entry>
+    <category term='filter'></category>
+    <title>Mail Filter</title>
+    <content></content>
+    <apps:property name='from' value='websitemails@collaborativearchitecture.com OR press@collaborativearchitecture.com OR newsletter@collaborativearchitecture.com'/>
+    <apps:property name='subject' value='"Website inquiry" Vendors'/>
+    <apps:property name='label' value='Website forms/Vendors'/>
+    <apps:property name='shouldNeverSpam' value='true'/>
+    <apps:property name='shouldAlwaysMarkAsImportant' value='true'/>
+  </entry>
+  <entry>
+    <category term='filter'></category>
+    <title>Mail Filter</title>
+    <content></content>
+    <apps:property name='from' value='websitemails@collaborativearchitecture.com OR press@collaborativearchitecture.com OR newsletter@collaborativearchitecture.com'/>
+    <apps:property name='subject' value='"Newsletter sign-up"'/>
+    <apps:property name='label' value='Website forms/Newsletter sign-ups'/>
+    <apps:property name='shouldNeverSpam' value='true'/>
+    <apps:property name='shouldAlwaysMarkAsImportant' value='true'/>
+  </entry>
+  <entry>
+    <category term='filter'></category>
+    <title>Mail Filter</title>
+    <content></content>
+    <apps:property name='from' value='websitemails@collaborativearchitecture.com OR press@collaborativearchitecture.com OR newsletter@collaborativearchitecture.com'/>
+    <apps:property name='subject' value='"Website mail check"'/>
+    <apps:property name='label' value='Website forms/Tests'/>
+    <apps:property name='shouldNeverSpam' value='true'/>
+    <apps:property name='shouldAlwaysMarkAsImportant' value='true'/>
+  </entry>
+</feed>

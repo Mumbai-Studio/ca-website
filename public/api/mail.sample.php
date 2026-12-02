@@ -8,6 +8,8 @@
    - accounts: optional. A mailbox's own app password, if that mailbox should send its own form emails (signed in to Google as that
      mailbox: 2-Step Verification on, then myaccount.google.com/apppasswords). Aliases and groups cannot have one; leave them empty.
    - check_key: the key for api/mail-check.php (any 32 or more random letters and digits).
+   - send_as: optional (2 December 2026). The sender of the form emails that go out through the fallback account. Without this
+     line it is websitemails@collaborativearchitecture.com, an alias of press@; '' sends as the account itself.
    This file is closed to the web (api/.htaccess) and answers 403 if it is ever opened directly. */
 
 if (realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) { http_response_code(403); exit; }

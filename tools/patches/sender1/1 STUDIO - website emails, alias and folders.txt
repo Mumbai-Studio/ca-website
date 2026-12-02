@@ -1,0 +1,54 @@
+Website form emails: one sender (websitemails@) and one folder per type, in every mailbox and on every device
+
+The filing is done once per mailbox, in Gmail. Gmail files each email as it arrives, and its labels then appear as folders on
+the iPhone, the Mac, Gmail in a browser and Outlook on the Surface Pro. No rule is needed on any device. (iPhone Mail has no
+rules, and rules in Mac Mail or Outlook only run while that computer is open.)
+
+STEP 1. The alias (Google Admin, once; needs an administrator)
+  admin.google.com > Directory > Users > open the user press@ > User information > Alternate email addresses (email alias)
+  > add  websitemails  > Save.
+
+STEP 2. Let press@ send as the alias (Gmail, once, signed in as press@)
+  Gmail > the gear > See all settings > Accounts > "Send mail as" > Add another email address.
+  Name: Collaborative Architecture website.  Email address: websitemails@collaborativearchitecture.com.
+  Leave "Treat as an alias" ticked > Next. An alias of the same user needs no verification code.
+  Without this step Google puts press@ back as the sender.
+
+STEP 3. The site (the host)
+  Send the host "CA-website-patch-2026-12-02-sender1.zip". It replaces one server file. The order does not matter: until
+  steps 1 and 2 are done, the emails keep arriving from press@ as they do today.
+
+STEP 4. The filters (Gmail, once in EACH mailbox that receives form emails: enquiry@ or the mailbox it delivers to, studio@,
+vendors@, press@)
+  Gmail > the gear > See all settings > Filters and Blocked Addresses > Import filters > Choose file > pick ONE of the two
+  files below > Open file > tick all > Create filters.
+    Gmail-filters-website-forms-SEPARATE-FOLDER.xml   the emails go straight to their folder and do not appear in the Inbox
+    Gmail-filters-website-forms-ALSO-IN-INBOX.xml     the emails get their folder label and also stay in the Inbox
+  The same file works in every mailbox; each mailbox only ever uses the lines for the types it receives.
+  If Gmail does not create a label during the import, create it by hand (the names are below) and import again.
+
+  What the filters do. An email from websitemails@ (or, until the alias exists, press@ or newsletter@) whose subject holds:
+    "Website inquiry" and Client          label  Website forms/Client
+    "Website inquiry" and Consultants     label  Website forms/Consultants
+    "Website inquiry" and Research        label  Website forms/Research
+    "Website inquiry" and Career          label  Website forms/Careers
+    "Website inquiry" and Vendors         label  Website forms/Vendors
+    "Newsletter sign-up"                  label  Website forms/Newsletter sign-ups
+    "Website mail check"                  label  Website forms/Tests
+  Each one is also kept out of Spam and marked important.
+
+STEP 5. On the devices (nothing to set up, only where to look)
+  iPhone (Mail app):   Mailboxes > the Google account > the folder "Website forms" and the folders inside it.
+                       Mail only notifies for the Inbox. With the SEPARATE-FOLDER file, open the folder to see new ones, or
+                       use the Gmail app, which can notify per label (Settings > the account > Manage labels).
+  Mac (Mail app):      the folder "Website forms" appears under the Google account in the sidebar.
+  Gmail (browser):     the label "Website forms" in the left column; its count shows unread emails.
+  Outlook (Surface):   the folder "Website forms" under the Google account. If it is missing, right-click the account >
+                       Sync folder list (classic Outlook: IMAP Folders > Query > subscribe).
+
+Notes
+- Replying to a form email from any device still goes to the visitor, not to the alias.
+- With the SEPARATE-FOLDER file nobody sees a form email in the Inbox any more. Choose it only if each mailbox's owner will
+  look in the folder; otherwise use ALSO-IN-INBOX.
+- The filters work from the day they are imported, before the alias exists, because they also recognise the present sender.
+- The menu names in Google's screens are from memory and may be worded slightly differently.
