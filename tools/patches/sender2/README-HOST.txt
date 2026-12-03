@@ -26,14 +26,19 @@ This patch is for a server that shows version 2026-12-01-press1 (checked live on
      Newsletter sign-up notices      unchanged: from and to newsletter@, sent through press@
    Every email still carries "Reply-To" with the visitor's address, so the studio's replies go to the visitor.
 
-4. Check
+4. Check, and send the test emails (please do this part; the studio checks the mailboxes)
    - https://collaborativearchitecture.com/version.txt shows version 2026-12-03-sender2.
-   - https://collaborativearchitecture.com/api/mail-check.php?key=KEY (KEY is check_key in api/mail.php; if it is empty, put
-     any 32 or more random letters and digits there first). Under "google_accounts", "own_app_password" lists vendors@. Under
-     "email", the Vendors line reads: leaves_through Google (smtp.gmail.com) as vendors@collaborativearchitecture.com.
-     Add &send=all to the address to send one test email to each mailbox.
+   - Open https://collaborativearchitecture.com/api/mail-check.php?key=KEY&send=all
+     KEY is check_key in api/mail.php. If it is empty, put any 32 or more random letters and digits there first, and keep it
+     to yourself. The page sends one test email through the live server to each mailbox, the same way the forms do:
+     enquiry@ (Client, Consultants, Research), studio@ (Career), vendors@ (Vendors) and newsletter@ (sign-up notices). Each
+     subject begins "Website mail check".
+   - On that page every "test_email" line should read "handed to the mail server". Under "google_accounts",
+     "own_app_password" lists vendors@ once step 2 is done, and the Vendors line then reads: leaves_through Google
+     (smtp.gmail.com) as vendors@collaborativearchitecture.com.
 
-5. Reply to the studio that version 2026-12-03-sender2 is live, and whether step 2 is done.
+5. Reply to the studio with: version 2026-12-03-sender2 is live, whether step 2 is done, and the time you opened the mail
+   check, with a copy of what the page showed (it holds no password or key).
 
 Tried before sending, on a stand-in mail server: vendors@ with its own app password (the vendor email is sent by vendors@,
 Reply-To the visitor); no app password (sent through press@ as websitemails@); a wrong app password (falls back to press@,

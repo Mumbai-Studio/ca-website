@@ -21,11 +21,21 @@ HOW EACH MAILBOX FILES THE WEBSITE'S EMAILS (set up in Gmail; the folders show o
               everything from newsletter@: website newsletter sign-ups, subscription confirmations
                                                                folder "Mailchimp"
               Mailchimp's own account emails (security alerts, billing, product news) stay in the Inbox.
-  vendors@    Vendors enquiries                                folder "Website mails"
+  vendors@    Vendors enquiries (only mail addressed to vendors@, so its automatic replies and the team's own replies stay
+              out)                                             folder "Website mails"
+              vendors@'s Inbox keeps "important" mail in the Inbox even when a filter moves it, so this filter marks the
+              enquiries "never important"; otherwise they would stay in the Inbox.
   Mail people send directly to these addresses is not touched: it arrives in the Inbox as before.
   A form email is recognised by two things together: its sender (websitemails@, press@, newsletter@, or vendors@ for its own)
   and its fixed subject ("Website inquiry · ...", "Newsletter sign-up · ...", "Website mail check · ...").
 
-TEST AFTER THE HOST HAS UPLOADED AND ADDED THE PASSWORD
-  Send one enquiry from the Contact page with "Vendors" chosen. It should arrive in vendors@ > Website mails, and nothing new
-  should appear in press@ (Inbox, Sent or Website mails).
+TEST, ONCE THE HOST HAS UPLOADED AND ADDED THE PASSWORD
+  The host opens the site's mail check, which sends one "Website mail check" email to each mailbox through the live server.
+  Where each should land:
+    enquiry@    Website mails (not the Inbox); a forwarded copy in mujib@ > Website forms
+    vendors@    Website mails (not the Inbox); nothing new in press@
+    press@      Mailchimp (the newsletter@ one); Website mails holds press@'s copies of the enquiry@ and studio@ ones
+    studio@     Inbox (Career has no form; studio@ has no folder)
+  For a second check by hand: send one enquiry from the Contact page with "Client", one with "Vendors", and sign up for the
+  newsletter with press@collaborativearchitecture.com (it is already on the list, so nothing changes in Mailchimp). The
+  Contact page's security check only lets a person through, so this part has to be done by someone at the studio.
