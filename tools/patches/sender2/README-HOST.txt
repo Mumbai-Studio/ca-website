@@ -1,0 +1,41 @@
+Collaborative Architecture website, patch 2026-12-03-sender2: the contact form's emails, and vendor enquiries sent by vendors@
+
+This patch is for a server that shows version 2026-12-01-press1 (checked live on 3 December 2026). It replaces patch
+2026-12-02-sender1, which was not uploaded: upload this one instead. It holds no password or key.
+
+1. Upload the CONTENTS of the folder "upload" over the site:
+     api/lib.php           replaces the file of the same name
+     api/mail.sample.php   replaces the file of the same name (a template, closed to the web; it never runs)
+     version.txt           replaces the file of the same name
+   Do not replace api/mail.php, api/mailchimp.php, api/security.php or api/config.php. No page, script, style or server rule
+   changes, so there is nothing to purge in Cloudflare.
+
+2. One setting on the server, once the studio sends it: the app password of vendors@.
+   The studio will send you a Google app password for vendors@collaborativearchitecture.com, separately and not in this
+   package. Put it in api/mail.php on the server, in the list "accounts" (if there is no api/mail.php yet, copy
+   api/mail.sample.php to api/mail.php first):
+       'vendors@collaborativearchitecture.com' => 'the app password',
+   Leave every other line as it is. The spaces Google shows inside the password can stay.
+   With it, the Vendors form's emails go out through vendors@ itself, so press@ no longer keeps a copy of them. Without it,
+   or if that password ever stops working, they go out through press@ as today and still arrive at vendors@.
+
+3. What the emails look like afterwards
+     Client, Consultants, Research   to enquiry@, sent through press@, sender "Collaborative Architecture website
+                                     <websitemails@collaborativearchitecture.com>" (websitemails@ is an alias of press@)
+     Vendors                         to vendors@, sent by vendors@ itself (step 2), sender vendors@
+     Newsletter sign-up notices      unchanged: from and to newsletter@, sent through press@
+   Every email still carries "Reply-To" with the visitor's address, so the studio's replies go to the visitor.
+
+4. Check
+   - https://collaborativearchitecture.com/version.txt shows version 2026-12-03-sender2.
+   - https://collaborativearchitecture.com/api/mail-check.php?key=KEY (KEY is check_key in api/mail.php; if it is empty, put
+     any 32 or more random letters and digits there first). Under "google_accounts", "own_app_password" lists vendors@. Under
+     "email", the Vendors line reads: leaves_through Google (smtp.gmail.com) as vendors@collaborativearchitecture.com.
+     Add &send=all to the address to send one test email to each mailbox.
+
+5. Reply to the studio that version 2026-12-03-sender2 is live, and whether step 2 is done.
+
+Tried before sending, on a stand-in mail server: vendors@ with its own app password (the vendor email is sent by vendors@,
+Reply-To the visitor); no app password (sent through press@ as websitemails@); a wrong app password (falls back to press@,
+nothing lost). The enquiry and newsletter emails went out as described above in all three. The sender1 set-ups (the default,
+the setting empty, another alias, a mailbox with its own app password, a wrong one) still pass.

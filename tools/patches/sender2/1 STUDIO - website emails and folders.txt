@@ -1,0 +1,31 @@
+Website form emails: where they arrive and where they are filed (3 December 2026)
+
+WHY VENDOR ENQUIRIES SHOWED UP IN PRESS@
+Every form email leaves the website through the press@ Google account. Google keeps a copy of everything a mailbox sends in
+that mailbox's Sent folder, so press@ held a copy of each vendor enquiry. The enquiry itself was always delivered to vendors@.
+The fix: vendors@ sends its own form emails (patch 2026-12-03-sender2 and one app password, below). Until then, press@ no longer
+files vendor copies in its "Website mails" folder; they stay only in its Sent folder.
+
+ONE STEP FOR THE STUDIO: an app password for vendors@
+  1. Sign in to Google as vendors@collaborativearchitecture.com.
+  2. Open myaccount.google.com/apppasswords. If Google says app passwords are not available, turn on 2-Step Verification for
+     vendors@ first (myaccount.google.com > Security), then open the page again.
+  3. Name it "Website" > Create. Google shows a 16-letter password once.
+  4. Send it to the host the same way the press@ app password was sent. Do not keep it in email or in shared folders.
+  Send the host "CA-website-patch-2026-12-03-sender2.zip" at the same time. It replaces sender1, which was never uploaded.
+
+HOW EACH MAILBOX FILES THE WEBSITE'S EMAILS (set up in Gmail; the folders show on every device, Outlook included)
+  enquiry@    Client, Consultants and Research enquiries      folder "Website mails"
+              The forwarding of all enquiry@ mail to mujib@ stays as it was; mujib@ files its copies in "Website forms".
+  press@      its copies of the enquiries it sends             folder "Website mails" (vendor enquiries excluded)
+              everything from newsletter@: website newsletter sign-ups, subscription confirmations
+                                                               folder "Mailchimp"
+              Mailchimp's own account emails (security alerts, billing, product news) stay in the Inbox.
+  vendors@    Vendors enquiries                                folder "Website mails"
+  Mail people send directly to these addresses is not touched: it arrives in the Inbox as before.
+  A form email is recognised by two things together: its sender (websitemails@, press@, newsletter@, or vendors@ for its own)
+  and its fixed subject ("Website inquiry · ...", "Newsletter sign-up · ...", "Website mail check · ...").
+
+TEST AFTER THE HOST HAS UPLOADED AND ADDED THE PASSWORD
+  Send one enquiry from the Contact page with "Vendors" chosen. It should arrive in vendors@ > Website mails, and nothing new
+  should appear in press@ (Inbox, Sent or Website mails).
