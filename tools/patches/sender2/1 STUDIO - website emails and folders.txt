@@ -16,7 +16,7 @@ ONE STEP FOR THE STUDIO: an app password for vendors@
 
 HOW EACH MAILBOX FILES THE WEBSITE'S EMAILS (set up in Gmail; the folders show on every device, Outlook included)
   enquiry@    Client, Consultants and Research enquiries      folder "Website mails"
-              The forwarding of all enquiry@ mail to mujib@ stays as it was; mujib@ files its copies in "Website forms".
+              The forwarding of all enquiry@ mail to mujib@ stays as it was; mujib@ files its copies in "Website mails".
   press@      its copies of the enquiries it sends             folder "Website mails" (vendor enquiries excluded)
               everything from newsletter@: website newsletter sign-ups, subscription confirmations
                                                                folder "Mailchimp"
@@ -32,7 +32,7 @@ HOW EACH MAILBOX FILES THE WEBSITE'S EMAILS (set up in Gmail; the folders show o
 TEST, ONCE THE HOST HAS UPLOADED AND ADDED THE PASSWORD
   The host opens the site's mail check, which sends one "Website mail check" email to each mailbox through the live server.
   Where each should land:
-    enquiry@    Website mails (not the Inbox); a forwarded copy in mujib@ > Website forms
+    enquiry@    Website mails (not the Inbox); a forwarded copy in mujib@ > Website mails
     vendors@    Website mails (not the Inbox); nothing new in press@
     press@      Mailchimp (the newsletter@ one); Website mails holds press@'s copies of the enquiry@ and studio@ ones
     studio@     Inbox (Career has no form; studio@ has no folder)
