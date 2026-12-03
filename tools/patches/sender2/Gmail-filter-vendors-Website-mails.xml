@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns='http://www.w3.org/2005/Atom' xmlns:apps='http://schemas.google.com/apps/2006'>
+  <title>Mail Filters</title>
+  <entry>
+    <category term='filter'></category>
+    <title>Mail Filter</title>
+    <content></content>
+    <apps:property name='from' value='websitemails@collaborativearchitecture.com OR press@collaborativearchitecture.com OR newsletter@collaborativearchitecture.com OR vendors@collaborativearchitecture.com'/>
+    <apps:property name='to' value='vendors@collaborativearchitecture.com'/>
+    <apps:property name='subject' value='&quot;Website inquiry&quot; OR &quot;Website mail check&quot;'/>
+    <apps:property name='label' value='Website mails'/>
+    <apps:property name='shouldArchive' value='true'/>
+    <apps:property name='shouldNeverSpam' value='true'/>
+    <apps:property name='shouldNeverMarkAsImportant' value='true'/>
+  </entry>
+</feed>
