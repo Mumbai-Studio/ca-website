@@ -1,12 +1,12 @@
 # Resources section: draft for review (5 December 2026)
 
 Status: draft only. Nothing here is on the live site or with the host. The review copy is the claude.ai artifact
-"CA Resources: draft R13 for review". Its sign-in is a demonstration; the real sign-in, emails and reports are built
+"CA Resources: draft R18 for review". Its sign-in is a demonstration; the real sign-in, emails and reports are built
 in Cloudflare (see `resources-and-studio-app-plan.md`) once the section is approved.
 
 ## Structure (from Mujib's sketch)
 - Menu and Home "Go to": Resources after News / Studio Now, before Contact.
-- Resources page: "How we build innovative partnerships" on white; on crimson, Public (Collaborative Methods) and
+- Resources page: "How we build exceptional partnerships that advance design innovation" on white; on crimson, Public (Collaborative Methods) and
   Restricted | Private access (Client Resources, Consultant Resources, Studio Resources).
 - Client Resources: Capability Statement, Project Enquiry Form (CA – CR – VOL I), Ethical Framework.
 - Consultant Resources: two halves, each with its own sign-in.
@@ -16,6 +16,14 @@ in Cloudflare (see `resources-and-studio-app-plan.md`) once the section is appro
 - Lists: a document's title is the link (red on hover); Download is the only box.
 - Documents open as their designed pages in the white half, cover first, with the crimson title panel kept.
 - One title for the framework everywhere: "Ethical Framework for Project Engagement & Collaboration".
+
+## Universal rules for documents on the web pages
+- **No quote page on the web (5 December 2026).** The second page of the studio's documents, the crimson quote page
+  ("Our projects evolve out of a meaningful convergence of people, places, culture, climate, ecology and economics."),
+  is never shown when a document is displayed on a web page: the web view goes from the cover to the first content
+  page. The quote page stays in every downloadable PDF and Word file. It applies to every document in Resources, now
+  and in future uploads. (The capability statement has no such second page and is shown whole.)
+- A document's title is the link and Download is the only box (see Structure).
 
 ## Access rules decided by Mujib (studio only, never on client-facing pages)
 - The coordinator approves clients, architects on record and consultants; a principal approves Studio Resources.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>CA Resources: draft R13 for review</title>
+<title>CA Resources: draft R18 for review</title>
 <link rel="stylesheet" href="fonts/ca-fonts.css">
 <style>
 /* Resources section, draft R1 (5 December 2026). The site's own tokens, type classes, header and menu; panels in crimson and white. */
@@ -91,6 +91,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .back{display:inline-block;margin-top:22px;text-decoration:none;font:500 12px/1.45 var(--mono);letter-spacing:.07em;text-transform:uppercase;padding-bottom:3px;background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;transition:background-size .3s var(--ease);align-self:flex-start}.back:hover{background-size:100% 1.5px}
 .intro{max-width:34em;margin-top:clamp(22px,4vh,44px);font-size:clamp(17px,1.35vw,20px);line-height:1.55}
 .land .pa{justify-content:center}.land .ttl{margin-top:0;font-size:clamp(40px,5.2vw,96px)}
+@media (min-width:861px){.land .ttl{font-size:clamp(34px,min(4.1vw,7.4vh),78px)}.land .intro{max-width:43em;margin-top:clamp(14px,2.6vh,30px);font-size:clamp(15px,min(1.12vw,2vh),18px);line-height:1.5}.land .intro p{margin-bottom:.7em}}
 /* the list of doors on crimson */
 .lab{display:block;margin:0 0 14px}
 .doors{display:grid;gap:2px}
@@ -181,7 +182,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <main id="app" tabindex="-1"></main>
 
 <div class="scr" id="scr" hidden><ol id="scr-l"></ol></div>
-<div class="rv"><b>Draft R13 · Resources</b><span id="rv-n">For review. The sign-in is a demonstration: any email and code open the area.</span><button type="button" id="rv-s" aria-expanded="false">All screens</button><button type="button" id="rv-r">Sign out of all</button></div>
+<div class="rv"><b>Draft R18 · Resources</b><span id="rv-n">For review. The sign-in is a demonstration: any email and code open the area.</span><button type="button" id="rv-s" aria-expanded="false">All screens</button><button type="button" id="rv-r">Sign out of all</button></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <link rel="stylesheet" href="cm.css">
@@ -247,9 +248,9 @@ function doors(cur) {
 }
 function landing() {
   tone('ink', 'white');
-  return '<section class="rs land"><div class="pa wh"><p class="mono sub" style="color:var(--crimson)">Resources</p>' + ttl('How we build innovative partnerships') +
-    '<div class="intro"><p>This is a dedicated digital interface that brings together Collaborative Architecture’s distinctive methodology of establishing our collaborations and partnerships in delivering innovative projects.</p>' +
-    '<p>This section has information and resources relevant to our clients, consultants and the studio’s internal team. The restricted area needs authorization. Please contact the studio coordinator to guide you through the onboarding process.</p></div></div>' +
+  return '<section class="rs land"><div class="pa wh"><p class="mono sub" style="color:var(--crimson)">Resources</p>' + ttl('How we build exceptional partnerships that advance design innovation') +
+    '<div class="intro"><p>This dedicated digital interface brings together Collaborative Architecture’s approach to building meaningful partnerships, fostering interdisciplinary collaboration, and delivering distinctively innovative projects. It provides a structured environment through which our shared processes, knowledge, and resources support the journey from initial engagement to project realization.</p>' +
+    '<p>Designed for our clients, consultants, collaborators, and internal teams, the platform provides access to relevant project information, professional resources and working documents. Each access level is tailored to the nature of the engagement and the requirements of the respective partnership.</p><p>Access to this private resource environment is by authorization. To initiate the onboarding process and obtain the appropriate access credentials, please contact the Studio Coordinator.</p></div></div>' +
     '<div class="pb cr">' + doors() + '</div></section>';
 }
 function form(g, light) {
@@ -295,7 +296,8 @@ function doc(r) {
   tone('white', 'ink');
   var body;
   if (d.ethics) body = '<div class="dv" tabindex="0">' + $('#t-ethics').innerHTML + '</div>';
-  else { var n = d.pages[1], a = []; var cap = d.pages[0] === 'cap'; for (var i = 1; i <= n; i++) { var pt = !cap || i === 1; a.push('<img' + (pt ? ' class="pt"' : '') + ' src="docs/' + d.pages[0] + '/p-' + (i < 10 ? '0' : '') + i + '.jpg" alt="' + esc(d.t) + ', sheet ' + i + '" loading="' + (i < 3 ? 'eager' : 'lazy') + '" width="' + (cap ? (i === 1 ? 761 : 1521) : 910) + '" height="' + (cap ? 1076 : 1287) + '">'); }
+  else { var n = d.pages[1], a = []; var cap = d.pages[0] === 'cap'; for (var i = 1; i <= n; i++) { if (!cap && i === 2) continue;   /* universal rule (5 December 2026): the quote page ("Our projects evolve...") is never shown on the web pages; it stays in every downloadable PDF */
+      var pt = !cap || i === 1; a.push('<img' + (pt ? ' class="pt"' : '') + ' src="docs/' + d.pages[0] + '/p-' + (i < 10 ? '0' : '') + i + '.jpg" alt="' + esc(d.t) + ', sheet ' + i + '" loading="' + (i < 3 ? 'eager' : 'lazy') + '" width="' + (cap ? (i === 1 ? 761 : 1521) : 910) + '" height="' + (cap ? 1076 : 1287) + '">'); }
     body = '<div class="dv pages" tabindex="0">' + a.join('') + '</div>'; }
   return '<section class="rs doc"><div class="pa cr"><p class="mono sub">' + SUBT + '</p>' + ttl(d.t, 's') + '<a class="back" href="#' + o.route + '">← ' + esc(o.short || o.name) + '</a></div>' +
     '<div class="pb wh"><div class="dbar"><span class="mono">' + esc(d.sub || (g === 'client' ? 'Client Resources' : o.short)) + '</span><button type="button" class="box" data-dl="' + esc(d.file || d.t) + '">Download</button></div>' + body + '<span class="mono scue" aria-hidden="true">Scroll</span></div></section>';
@@ -310,7 +312,7 @@ function protocol() {
   if (!inside('studio')) { location.replace('#resources-studio'); return ''; }   // studio rules: Studio Resources only
   tone('ink', 'ink');
   var R = function (n, h, b) { return '<div class="pr"><h3><span>' + n + '</span>' + h + '</h3><div>' + b + '</div></div>'; };
-  return '<section class="pg"><p class="mono" style="color:var(--crimson)">Studio Resources · Studio only · Proposed for review · Draft R13</p>' + ttl('Access protocol: approvals and access codes') +
+  return '<section class="pg"><p class="mono" style="color:var(--crimson)">Studio Resources · Studio only · Proposed for review · Draft R18</p>' + ttl('Access protocol: approvals and access codes') +
     R('01', 'Who may have access', '<p>The restricted area has four groups. A person belongs to one group and sees only that group’s resources.</p><ul><li><b>Client Resources:</b> clients and prospective clients in an active enquiry or engagement.</li><li><b>Architect on Record / Resident Architect:</b> the named contacts of a collaborating studio.</li><li><b>Consultants / Research Collaborators:</b> the named contacts of an appointed or invited consultant or research partner.</li><li><b>Studio Resources:</b> the studio’s own team.</li></ul>') +
     R('02', 'Requesting access', '<ol><li>Access is requested through the studio coordinator, by email to ' + COORD + ' or from “Request access” on the sign-in page.</li><li>A request states the person’s full name, organization, role, work email, the project or enquiry it relates to, and the group asked for.</li><li>Only named individuals are registered. Shared mailboxes (info@, office@) and personal addresses used on behalf of an organization are declined.</li></ol>') +
     R('03', 'Approval', '<ol><li><b>The studio coordinator approves</b> clients, architects on record, consultants and research collaborators. <b>A principal approves</b> Studio Resources.</li><li>Before approving, the coordinator checks that the person is a known contact on the project or enquiry, that the email belongs to their organization, and, for a first-time contact, confirms by a call or a reply to an address already on the studio’s file.</li><li>The coordinator sets the group. <b>Each authorization gives access for 24 hours.</b> Access ends by itself at the end of that time; there are no longer access periods.</li><li><b>Every further 24 hours needs a new authorization by the coordinator.</b> The only automatic step is the single replacement for an unused code, set out in 04.</li><li>Every authorization and refusal is entered in the access register: who, organization, group, project, authorized by, date and time, expiry.</li><li>Where there is doubt, the coordinator refers the request to a principal before any code is issued.</li></ol>') +
