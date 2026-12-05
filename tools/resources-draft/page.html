@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>CA Resources: draft R13 for review</title>
+<link rel="stylesheet" href="fonts/ca-fonts.css">
+<style>
+/* Resources section, draft R1 (5 December 2026). The site's own tokens, type classes, header and menu; panels in crimson and white. */
+:root{--crimson:#A7182C;--crimson-deep:#7C1222;--white:#fff;--ink:#16161A;--graphite:#2B2B30;--marigold:#F2B705;--fog:#EFEFEC;--concrete:#66666C;--line:#DADAD6;--lgw:#A9A9A6;
+  --display:"Archivo","Arial Narrow","Helvetica Neue",Arial,sans-serif;--body:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --gut:clamp(16px,4.4vw,64px);--hdr:84px;--ease:cubic-bezier(.2,.7,.1,1);color-scheme:light}
+*{box-sizing:border-box}
+html{background:#fff;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+a{color:inherit}img{max-width:100%;display:block}p{margin:0 0 1em}h1,h2,h3,h4{margin:0;font-weight:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid #E35B1E;outline-offset:3px}[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dsp{font-family:var(--display);font-stretch:62%;font-weight:800;text-transform:uppercase;line-height:.86;letter-spacing:-.005em;text-wrap:balance}
+.mono{font:500 12px/1.45 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.ln{display:block;overflow:hidden;padding-bottom:.04em}.ln>span{display:block;transition:transform .7s var(--ease)}.pre .ln>span{transform:translateY(108%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hdr{position:fixed;left:0;right:0;top:0;z-index:50;height:var(--hdr);padding:0 var(--gut);display:flex;align-items:center;pointer-events:none}
+.hdr>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:16px;text-decoration:none;margin-right:auto;font:600 21px/1.02 var(--body);letter-spacing:-.005em;color:var(--hl,var(--ink))}
+.brand img{width:72px;height:72px;flex:none}
+.menu-btn{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;margin-right:-9px;color:var(--hr,var(--ink))}
+.menu-btn .brg{display:grid;gap:7px;width:32px}.menu-btn .brg i{display:block;height:2.5px;background:currentColor;transition:transform .3s var(--ease)}
+.menu-btn:hover .brg i:nth-child(2){transform:scaleX(.7);transform-origin:right}
+@media(max-width:700px){.brand{gap:14px;line-height:1.1;font-size:18px}.brand img{width:64px;height:64px}.menu-btn .brg{width:28px;gap:6px}.menu-btn .brg i{height:2px}}
+.menu{position:fixed;inset:0;z-index:60;overflow:hidden;color:var(--ink)}
+.menu-bd{position:absolute;inset:0;background:rgba(22,22,26,.32);opacity:0;transition:opacity .45s var(--ease);cursor:pointer}
+.menu-pn{--mp:clamp(24px,2.3vw,34px);position:absolute;top:0;right:0;bottom:0;width:50%;background:#fff;overflow:auto;overscroll-behavior:contain;padding:0 var(--mp) 40px;transform:translateX(100%);transition:transform .5s var(--ease);box-shadow:-1px 0 0 var(--line)}
+.menu.open .menu-bd{opacity:1}.menu.open .menu-pn{transform:none}
+.menu-top{height:var(--hdr);display:flex;align-items:center;justify-content:space-between;gap:24px}
+.menu-q{flex:1;max-width:340px}.menu-q input{width:100%;background:none;border:0;border-bottom:1.5px solid var(--lgw);color:var(--ink);font:400 17px/1.2 var(--body);padding:10px 0}.menu-q input::placeholder{color:var(--lgw)}
+.menu-x{font:500 16px/1 var(--body);color:var(--lgw);padding:12px 0;display:inline-flex;gap:8px;align-items:center;flex:none}.menu-x span{font-size:26px;line-height:.5}.menu-x:hover{color:var(--ink)}
+.menu-links{margin-top:clamp(6px,1.6vh,22px)}
+.menu-links a{display:block;color:var(--crimson);text-decoration:none;font-size:calc(.7 * min(clamp(41.4px,6.12vw,97.2px),calc((50vw - 2 * var(--mp)) / 7.55)));line-height:.88;padding:0 0 3px;width:max-content;max-width:100%}
+.menu-links a:hover{color:var(--crimson-deep)}.menu-links a[aria-current]{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:8px}
+.menu-sec{list-style:none;margin:clamp(20px,3.4vh,40px) 0 0;padding:0}.menu-sec li{break-inside:avoid;margin:0 0 9px}
+.menu-sec a{color:var(--lgw);text-decoration:none;font-size:clamp(17px,1.45vw,22px);line-height:1}.menu-sec a:hover{color:var(--crimson)}
+@media (min-width:1000px){.menu-sec{columns:2;column-gap:24px}}
+@media (max-width:700px){.menu-pn{--mp:20px;width:86%}.menu-links a{font-size:min(clamp(36px,10.44vw,52.2px),calc((86vw - 2 * var(--mp)) / 7.55));padding-bottom:5px}.menu-sec a{font-size:19px}.menu-x{font-size:15px}}
+.newtag{display:inline-block;vertical-align:middle;margin-left:.6em;font:500 11px/1 var(--mono);letter-spacing:.07em;background:var(--marigold);color:var(--ink);padding:4px 6px;font-stretch:100%;text-transform:uppercase}
+</style>
+<header class="hdr" id="hdr">
+  <a class="brand" href="#home" aria-label="Collaborative Architecture, home"><img src="img/logo-224.png" alt="" width="72" height="72"><span>Collaborative<br>Architecture</span></a>
+  <button type="button" class="menu-btn" id="menu-open" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span class="brg" aria-hidden="true"><i></i><i></i><i></i></span></button>
+</header>
+<div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="menu-bd" data-mx aria-hidden="true"></div>
+  <div class="menu-pn">
+    <div class="menu-top"><div class="menu-q"><label class="sr" for="mq">Search</label><input id="mq" type="search" placeholder="Search"></div><button type="button" class="menu-x" data-mx>Close <span aria-hidden="true">×</span></button></div>
+    <nav class="menu-links dsp" aria-label="Menu">
+      <a href="#home" data-off>Work</a><a href="#home" data-off>Expertise</a><a href="#home" data-off>Studio</a><a href="#home" data-off>Collaborative Lab</a><a href="#home" data-off>Awards</a><a href="#home" data-off>News</a>
+      <a href="#resources" data-nav="resources">Resources<span class="newtag">New</span></a>
+      <a href="#home" data-off>Contact</a>
+    </nav>
+    <ul class="menu-sec dsp"><li><a href="#home" data-off>Mumbai Studio</a></li><li><a href="#home" data-off>Riyadh Studio</a></li><li><a href="#home" data-off>Subscribe to the Newsletter</a></li><li><a href="#home" data-off>The Collaborative Logs</a></li><li><a href="#home" data-off>Media Hub</a></li><li><a href="#home" data-off>Careers</a></li><li><a href="#home" data-off>Instagram</a></li><li><a href="#home" data-off>LinkedIn</a></li></ul>
+  </div>
+</div>
+
+<style>
+/* Home: the "Go to" page as on the live site, with Resources added */
+.xm{background:#fff;min-height:100vh;min-height:100svh;padding:calc(var(--hdr) + 16px) var(--gut) clamp(54px,7vh,70px);display:grid;place-items:center;text-align:center}
+.xm-in{display:grid;justify-items:center;gap:clamp(12px,2.3vh,30px)}
+.xm-b{border:2px solid var(--crimson);font:700 clamp(21px,min(2.3vw,3.9vh),36px)/1 var(--body);padding:.62em 1.5em .68em;letter-spacing:.01em}
+.xm-i{font-style:italic;color:var(--crimson);animation:blink 1.6s ease-in-out infinite}@keyframes blink{50%{opacity:.25}}
+.xm-t{margin:0;font:700 clamp(18px,min(1.7vw,3.1vh),27px)/1.25 var(--body)}.xm-t span{display:block;margin-bottom:.25em;font-weight:400}
+.xm-l{display:grid;justify-items:center}
+.xm-l a{color:var(--crimson);text-decoration:none;font-size:clamp(26px,min(9.4vw,5.1vh),72px);line-height:.92;padding:0 0 3px;position:relative}.xm-l a i{font-style:italic}
+.xm-l a:hover{color:var(--crimson-deep);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.xm-l .newtag{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:12px}
+
+/* Resources: two panels, crimson and white */
+.rs{display:grid;grid-template-columns:var(--ca,42fr) var(--cb,58fr);min-height:100vh;min-height:100svh}
+.rs.land{--ca:62fr;--cb:38fr}
+.pa,.pb{padding:calc(var(--hdr) + clamp(18px,4vh,48px)) var(--gut) clamp(60px,8vh,84px);min-width:0;display:flex;flex-direction:column}
+.cr{background:var(--crimson);color:#fff}.wh{background:#fff;color:var(--ink)}
+.pa .sub{margin:0}.cr .sub,.cr .lab{color:#fff}.wh .sub{color:var(--concrete)}
+.ttl{font-size:clamp(40px,5.6vw,104px);margin-top:auto}
+.ttl.s{font-size:clamp(34px,4.3vw,78px)}
+.back{display:inline-block;margin-top:22px;text-decoration:none;font:500 12px/1.45 var(--mono);letter-spacing:.07em;text-transform:uppercase;padding-bottom:3px;background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;transition:background-size .3s var(--ease);align-self:flex-start}.back:hover{background-size:100% 1.5px}
+.intro{max-width:34em;margin-top:clamp(22px,4vh,44px);font-size:clamp(17px,1.35vw,20px);line-height:1.55}
+.land .pa{justify-content:center}.land .ttl{margin-top:0;font-size:clamp(40px,5.2vw,96px)}
+/* the list of doors on crimson */
+.lab{display:block;margin:0 0 14px}
+.doors{display:grid;gap:2px}
+.doors a{font-family:var(--display);font-stretch:62%;font-weight:800;text-transform:uppercase;line-height:.92;font-size:clamp(30px,3.3vw,58px);text-decoration:none;padding:3px 0;width:max-content;max-width:100%}
+.doors a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.rule{height:2px;background:currentColor;margin:clamp(22px,4vh,40px) 0 clamp(18px,3vh,30px);border:0;width:100%}
+.land .pb,.gate .pb{justify-content:center}
+/* sign-in */
+.si{display:grid;gap:18px;max-width:420px;width:100%}
+.si label{display:grid;gap:6px}.si label span{font:500 12px/1.45 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.si input{width:100%;border:0;border-bottom:1.5px solid currentColor;background:transparent;color:inherit;font:400 17px/1.2 var(--body);padding:11px 0;border-radius:0}
+.cr .si input::placeholder{color:rgba(255,255,255,.72)}.wh .si input::placeholder{color:var(--lgw)}
+.sbtn{justify-self:start;font:500 13px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;padding:15px 22px;border:1.5px solid currentColor;margin-top:6px;transition:background .2s,color .2s}
+.cr .sbtn{background:#fff;color:var(--crimson);border-color:#fff}.cr .sbtn:hover{background:transparent;color:#fff}
+.wh .sbtn{background:var(--crimson);color:#fff;border-color:var(--crimson)}.wh .sbtn:hover{background:var(--crimson-deep);border-color:var(--crimson-deep)}
+.si .note{margin:0;font-size:14.5px;line-height:1.5;opacity:.92}.si .note a{text-underline-offset:3px}
+.si .err{margin:0;font-size:14.5px;line-height:1.5;padding:10px 12px;border:1.5px solid currentColor}
+.si-h{font-size:clamp(26px,2.4vw,40px);margin-bottom:6px}
+/* lists on white */
+.who{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;color:var(--concrete);margin:0 0 clamp(22px,5vh,54px)}.who button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--crimson);text-decoration:underline;text-underline-offset:3px}
+.items{list-style:none;margin:auto 0;padding:0;display:grid;gap:clamp(22px,4vh,40px)}
+.items li{display:grid;grid-template-columns:14px 1fr;gap:6px 16px;align-items:start}
+.items li::before{content:"";width:10px;height:10px;background:var(--crimson);margin-top:.5em}
+.items h3{font-family:var(--display);font-stretch:68%;font-weight:750;font-size:clamp(24px,2.5vw,40px);line-height:1.02;text-wrap:balance}
+.items h3 a{color:inherit;text-decoration:none;transition:color .2s}.items h3 a:hover,.items h3 a:focus-visible,.items h3 a:active{color:var(--crimson)}
+.items .acts{grid-column:2;display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.box{display:inline-block;font:500 12px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;padding:9px 12px;border:1.5px solid var(--ink);text-decoration:none;color:var(--ink);background:#fff;transition:background .2s,color .2s}
+.box:hover{background:var(--ink);color:#fff}.box.tbs{border-style:dashed;color:var(--concrete);border-color:var(--lgw);pointer-events:none}
+/* two halves (Consultant Resources) */
+.pb.halves{padding:0;display:grid;grid-template-rows:1fr 1fr}
+.halves a{display:flex;flex-direction:column;justify-content:flex-end;padding:calc(var(--hdr) + 10px) var(--gut) clamp(24px,5vh,48px);text-decoration:none;transition:background .25s,color .25s}
+.halves a+a{border-top:2px solid var(--ink);padding-top:clamp(24px,5vh,48px)}
+.halves a b{font-family:var(--display);font-stretch:62%;font-weight:800;text-transform:uppercase;line-height:.9;font-size:clamp(30px,3.6vw,64px)}
+.halves a span{margin-top:12px;color:var(--concrete)}
+.halves a:hover{background:var(--fog)}.halves a:hover b{color:var(--crimson)}
+/* document in the half window */
+@media (min-width:861px){.rs.doc{height:100vh;height:100svh;min-height:0}.rs.doc .pa{height:100%}.rs.doc .pb{height:100%;padding:0;overflow:hidden}
+  .dv{flex:1;overflow:auto;overscroll-behavior:contain;scroll-behavior:smooth}}
+.rs.doc .pb{padding:0}
+.dbar{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:calc(var(--hdr) - 6px) var(--gut) 12px clamp(20px,3vw,44px);border-bottom:1px solid var(--line);background:#fff}
+.dbar .mono{color:var(--concrete)}
+.dv{padding:clamp(20px,3vw,40px) var(--gut) 90px clamp(20px,3vw,44px);background:#fff}
+.dv.pages{background:var(--fog);display:grid;gap:14px;justify-items:center}
+.dv.pages img{width:100%;max-width:980px;height:auto;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.dv.pages img.pt{max-width:640px}
+.scue{position:absolute;right:calc(var(--gut) - 6px);bottom:70px;writing-mode:vertical-rl;color:var(--concrete);display:flex;gap:10px;align-items:center;pointer-events:none}.scue::after{content:"";width:1.5px;height:44px;background:currentColor}
+.pb{position:relative}
+@media (max-width:860px){.scue{display:none}}
+/* Ethical Framework text */
+.ef{max-width:44em}.ef p{margin:0 0 .9em}
+.ef h3{font-size:clamp(26px,2.5vw,40px);line-height:.92;margin:1.5em 0 .5em;padding-top:.6em;border-top:2px solid var(--ink)}.ef h3:first-child{margin-top:0}
+.ef h3 span{color:var(--crimson);margin-right:.35em}
+.ef h4{font:600 18px/1.3 var(--body);margin:1.3em 0 .4em}.ef h4 span{font:500 13px/1 var(--mono);color:var(--crimson);margin-right:12px;letter-spacing:.04em}
+.ef ul{list-style:none;margin:0 0 1em;padding:0}.ef li{position:relative;padding:0 0 .5em 22px}.ef li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;background:var(--crimson)}
+.ef .ef-c{font:600 clamp(19px,1.6vw,24px)/1.35 var(--body);color:var(--crimson)}
+.ef-m{margin:2.2em 0 0;border-top:2px solid var(--ink)}.ef-m div{display:grid;grid-template-columns:minmax(120px,30%) 1fr;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ef-m dt{font:500 12px/1.45 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--concrete)}.ef-m dd{margin:0;font-size:15.5px}
+.tbsp{border:1.5px dashed var(--lgw);padding:clamp(20px,4vw,44px);color:var(--concrete);max-width:40em}.tbsp b{display:block;font:500 12px/1.45 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--crimson);margin-bottom:10px}
+/* plain white pages (Collaborative Methods, protocol) */
+.pg{padding:calc(var(--hdr) + clamp(24px,6vh,70px)) var(--gut) 110px;max-width:1280px}
+.pg .ttl{margin:10px 0 clamp(24px,5vh,54px)}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:14px clamp(20px,4vw,60px);padding:26px 0;border-top:2px solid var(--ink)}
+.pr h3{font-family:var(--display);font-stretch:68%;font-weight:750;font-size:clamp(22px,2vw,32px);line-height:1.05}.pr h3 span{display:block;font:500 12px/1.45 var(--mono);letter-spacing:.07em;color:var(--crimson);margin-bottom:8px;font-stretch:100%}
+.pr ol,.pr ul{margin:0;padding-left:1.2em}.pr li{margin:0 0 .55em}.pr p:last-child{margin-bottom:0}
+.mail{border:1.5px solid var(--ink);padding:20px 22px;font-size:15.5px;line-height:1.55;background:var(--fog)}.mail .mono{color:var(--concrete);display:block;margin-bottom:10px}.mail p{margin:0 0 .7em}
+.rvm{background:var(--marigold);color:var(--ink);padding:0 .15em;position:relative}.rvm span{display:block;font:500 11px/1.4 var(--mono);letter-spacing:.04em;background:var(--ink);color:#fff;padding:6px 8px;margin:6px 0 4px;max-width:30em}
+.rep{width:100%;border-collapse:collapse;font-size:14px}.rep th{font:500 11px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--concrete);text-align:left;padding:8px 10px 8px 0;border-bottom:1.5px solid var(--ink)}.rep td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.ask{background:#FFF6D6;border-left:4px solid var(--marigold);padding:12px 16px;font-size:15.5px}
+@media (max-width:860px){
+  .rv span{display:none}.rv b{flex:1}
+  .rs,.rs.land{grid-template-columns:1fr}
+  .pa{min-height:52svh;padding-bottom:30px}.land .pa{min-height:0;padding-bottom:36px}
+  .pb{padding-top:34px}.gate .pb,.land .pb{min-height:48svh}
+  .pb.halves{grid-template-rows:auto auto}.halves a{padding:34px var(--gut)}
+  .dbar{padding:14px var(--gut);position:sticky;top:0;z-index:5}.dv{padding:22px var(--gut) 90px}.dv.pages{padding:12px 8px 90px}
+  .pr{grid-template-columns:1fr}
+}
+/* review strip: draft only, never on the site */
+.rv{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--graphite);color:#fff;display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;padding:9px var(--gut);font:500 11.5px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.rv b{color:var(--marigold);font-weight:700}.rv span{opacity:.85;flex:1;min-width:180px;text-transform:none;letter-spacing:.01em;font-family:var(--body);font-size:13.5px}
+.rv button{border:1px solid #fff;padding:7px 10px;font:inherit;letter-spacing:inherit;text-transform:inherit}.rv button:hover{background:#fff;color:var(--graphite)}
+.scr{position:fixed;left:0;right:0;bottom:44px;z-index:69;background:#fff;border-top:2px solid var(--ink);max-height:62vh;overflow:auto;padding:18px var(--gut) 22px;box-shadow:0 -12px 40px rgba(0,0,0,.18)}
+.scr ol{margin:0;padding:0;list-style:none;columns:3 260px;column-gap:32px}.scr li{break-inside:avoid;margin:0 0 7px}
+.scr a{text-decoration:none;font-size:15px}.scr a:hover{color:var(--crimson)}.scr a i{font:500 11px/1 var(--mono);color:var(--crimson);margin-right:10px;font-style:normal}
+.toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:80;background:var(--ink);color:#fff;padding:12px 16px;font-size:14.5px;max-width:min(92vw,560px)}
+</style>
+
+<main id="app" tabindex="-1"></main>
+
+<div class="scr" id="scr" hidden><ol id="scr-l"></ol></div>
+<div class="rv"><b>Draft R13 · Resources</b><span id="rv-n">For review. The sign-in is a demonstration: any email and code open the area.</span><button type="button" id="rv-s" aria-expanded="false">All screens</button><button type="button" id="rv-r">Sign out of all</button></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<link rel="stylesheet" href="cm.css">
+<script src="cm.js"></script>
+<template id="t-ethics"><div class="ef">
+<!--ETHICS-->
+</div></template>
+
+<script>
+(function () {
+'use strict';
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var app = $('#app'), hdr = $('#hdr');
+var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var COORD = 'enquiry@collaborativearchitecture.com';
+
+/* ---- sign-in state (demonstration; kept for this tab only) ---- */
+var S = {}; try { S = JSON.parse(sessionStorage.getItem('ca-res') || '{}') || {}; } catch (e) {}
+function save() { try { sessionStorage.setItem('ca-res', JSON.stringify(S)); } catch (e) {} }
+function until(t) { var d = new Date(t); return d.toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'long', year: 'numeric' }); }
+function inside(g) { return S[g] && S[g].until > Date.now(); }
+
+/* ---- content ---- */
+var SUBT = 'Responsible Practice | Meaningful Collaboration';
+var G = {
+  client: { name: 'Client Resources', route: 'resources-client', gate: 'crimson',
+    items: [
+      { t: 'Capability Statement', view: 'resources-client-capability', dl: 1 },
+      { t: 'Project Enquiry Form', view: 'resources-client-enquiry', dl: 1 },
+      { t: 'Ethical Framework for Project Engagement & Collaboration', view: 'resources-client-ethics', dl: 1 }] },
+  aor: { name: 'Architect on Record / Resident Architect', short: 'Architect on Record', route: 'resources-aor', parent: 'resources-consultant',
+    items: [
+      { t: 'Architects on Record Engagement Framework', view: 'resources-aor-framework', dl: 1 },
+      { t: 'Ethical Framework for Project Engagement & Collaboration', view: 'resources-aor-ethics', dl: 1 }] },
+  cons: { name: 'Consultants / Collaborators', short: 'Consultants', route: 'resources-consultants', parent: 'resources-consultant',
+    items: [
+      { t: 'Consultants’ Engagement Framework', view: 'resources-consultants-framework', dl: 1 },
+      { t: 'Ethical Framework for Project Engagement & Collaboration', view: 'resources-consultants-ethics', dl: 1 }] },
+  studio: { name: 'Studio Resources', route: 'resources-studio', gate: 'crimson',
+    items: [{ t: 'Studio documents', tbs: 1 }, { t: 'Access protocol', view: 'access-protocol', page: 1 }] }
+};
+var DOCS = {
+  'resources-client-capability': { g: 'client', t: 'Capability Statement', sub: 'Selected Work 2004–2026', pages: ['cap', 74], file: 'Capability Statement (PDF)' },
+  'resources-client-enquiry': { g: 'client', t: 'Project Enquiry Form', sub: 'CA – CR – VOL I', pages: ['pef', 16], file: 'Project Enquiry Form (fillable PDF)' },
+  'resources-client-ethics': { g: 'client', t: 'Ethical Framework for Project Engagement & Collaboration', sub: 'CA – ETHICS', pages: ['ef', 14], file: 'Ethical Framework (PDF)' },
+  'resources-aor-framework': { g: 'aor', t: 'Architects on Record Engagement Framework', sub: 'CA – COLLAB – VOL I', pages: ['aor', 18], file: 'CA – COLLAB – VOL I (PDF)' },
+  'resources-aor-ethics': { g: 'aor', t: 'Ethical Framework for Project Engagement & Collaboration', sub: 'CA – ETHICS', pages: ['ef', 14], file: 'Ethical Framework (PDF)' },
+  'resources-consultants-framework': { g: 'cons', t: 'Consultants’ Engagement Framework', sub: 'CA – COLLAB – VOL II', pages: ['cons', 25], file: 'CA – COLLAB – VOL II (PDF)' },
+  'resources-consultants-ethics': { g: 'cons', t: 'Ethical Framework for Project Engagement & Collaboration', sub: 'CA – ETHICS', pages: ['ef', 14], file: 'Ethical Framework (PDF)' }
+};
+function ttl(t, cls) { return '<h1 class="dsp ttl ' + (cls || '') + '"><span class="ln"><span>' + esc(t) + '</span></span></h1>'; }
+
+/* ---- views ---- */
+function home() {
+  tone('ink', 'ink');
+  return '<section class="xm" aria-label="Go to"><div class="xm-in"><button type="button" class="xm-b" data-off>Explore <i class="xm-i">More Featured</i></button><p class="xm-t"><span>or</span>Go to</p>' +
+    '<nav class="xm-l dsp" aria-label="Sections of the site"><a href="#home" data-off>Studio</a><a href="#home" data-off>Work</a><a href="#home" data-off>Expertise</a><a href="#home" data-off>Awards</a><a href="#home" data-off>Research</a><a href="#home" data-off>Collaborative Logs</a><a href="#home" data-off>Newsletters</a><a href="#home" data-off>Studio <i>Now</i></a>' +
+    '<a href="#resources">Resources<span class="newtag">New</span></a><a href="#home" data-off>Contact</a></nav></div></section>';
+}
+function doors(cur) {
+  return '<span class="mono lab">Public</span><nav class="doors" aria-label="Public"><a href="#resources-methods">Collaborative Methods</a></nav><hr class="rule">' +
+    '<span class="mono lab">Restricted | Private access</span><nav class="doors" aria-label="Restricted"><a href="#resources-client">Client Resources</a><a href="#resources-consultant">Consultant Resources</a><a href="#resources-studio">Studio Resources</a></nav>';
+}
+function landing() {
+  tone('ink', 'white');
+  return '<section class="rs land"><div class="pa wh"><p class="mono sub" style="color:var(--crimson)">Resources</p>' + ttl('How we build innovative partnerships') +
+    '<div class="intro"><p>This is a dedicated digital interface that brings together Collaborative Architecture’s distinctive methodology of establishing our collaborations and partnerships in delivering innovative projects.</p>' +
+    '<p>This section has information and resources relevant to our clients, consultants and the studio’s internal team. The restricted area needs authorization. Please contact the studio coordinator to guide you through the onboarding process.</p></div></div>' +
+    '<div class="pb cr">' + doors() + '</div></section>';
+}
+function form(g, light) {
+  var x = S._expired === g;
+  return '<form class="si" data-si="' + g + '" novalidate>' + (light ? '<h2 class="dsp si-h">Sign in</h2>' : '') +
+    (x ? '<p class="err" role="alert">Your 24-hour access has ended. A new authorization from the studio coordinator is needed. Request it below.</p>' : '') +
+    '<label><span>Email</span><input type="email" name="e" placeholder="Enter your registered email" autocomplete="email" required></label>' +
+    '<label><span>Access code</span><input type="password" name="c" placeholder="Enter your access code" autocomplete="one-time-code" required></label>' +
+    '<p class="err" data-err hidden role="alert"></p>' +
+    '<button class="sbtn" type="submit">Sign in</button>' +
+    '<p class="note">Access is valid for 24 hours from authorization. <a href="#" data-req="' + g + '">Request access or a new authorization</a></p></form>';
+}
+function gate(g) {
+  var o = G[g];
+  if (inside(g)) return list(g);
+  if (o.gate === 'crimson') {   // Client and Studio: title on white, sign-in on crimson
+    tone('ink', 'white');
+    return '<section class="rs gate"><div class="pa wh"><p class="mono sub">' + SUBT + '</p>' + ttl(o.name) + '<a class="back" href="#resources">← Resources</a></div>' +
+      '<div class="pb cr"><span class="mono lab">Public</span><nav class="doors"><a href="#resources-methods">Collaborative Methods</a></nav><hr class="rule"><span class="mono lab">Restricted | Private access</span>' + form(g) + '</div></section>';
+  }
+  tone('white', 'ink');           // Consultant groups: title on crimson, sign-in on white
+  return '<section class="rs gate"><div class="pa cr"><p class="mono sub">' + SUBT + '</p>' + ttl(o.name, 's') + '<a class="back" href="#' + o.parent + '">← Consultant Resources</a></div>' +
+    '<div class="pb wh"><span class="mono lab" style="color:var(--concrete)">Restricted | Private access</span>' + form(g, 1) + '</div></section>';
+}
+function who(g) { return '<p class="mono who"><span>Signed in · ' + esc(S[g].e) + '</span><span>Access valid until ' + esc(until(S[g].until)) + '</span><button type="button" data-out="' + g + '">Sign out</button></p>'; }
+function list(g) {
+  var o = G[g]; tone('white', 'ink');
+  return '<section class="rs"><div class="pa cr"><p class="mono sub">' + SUBT + '</p>' + ttl(o.name, o.parent ? 's' : '') + '<a class="back" href="#' + (o.parent || 'resources') + '">← ' + (o.parent ? 'Consultant Resources' : 'Resources') + '</a></div>' +
+    '<div class="pb wh">' + who(g) + '<ul class="items">' + o.items.map(function (i) {
+      var acts = i.tbs ? '<span class="box tbs">To be supplied</span>' : (i.dl ? '<button type="button" class="box" data-dl="' + esc(i.t) + '">Download</button>' : '');
+      return '<li><h3>' + (i.view ? '<a href="#' + i.view + '">' + esc(i.t) + '</a>' : esc(i.t)) + '</h3>' + (acts ? '<div class="acts">' + acts + '</div>' : '') + '</li>';
+    }).join('') + '</ul></div></section>';
+}
+function consultant() {
+  tone('white', 'ink');
+  return '<section class="rs"><div class="pa cr"><p class="mono sub">' + SUBT + '</p>' + ttl('Consultant Resources') + '<a class="back" href="#resources">← Resources</a></div>' +
+    '<div class="pb wh halves"><a href="#resources-aor"><b>Architect on Record /<br>Resident Architect</b><span class="mono">Restricted | Sign in →</span></a>' +
+    '<a href="#resources-consultants"><b>Consultants /<br>Research Collaborators</b><span class="mono">Restricted | Sign in →</span></a></div></section>';
+}
+function doc(r) {
+  var d = DOCS[r], g = d.g, o = G[g];
+  if (!inside(g)) { location.replace('#' + o.route); return ''; }
+  tone('white', 'ink');
+  var body;
+  if (d.ethics) body = '<div class="dv" tabindex="0">' + $('#t-ethics').innerHTML + '</div>';
+  else { var n = d.pages[1], a = []; var cap = d.pages[0] === 'cap'; for (var i = 1; i <= n; i++) { var pt = !cap || i === 1; a.push('<img' + (pt ? ' class="pt"' : '') + ' src="docs/' + d.pages[0] + '/p-' + (i < 10 ? '0' : '') + i + '.jpg" alt="' + esc(d.t) + ', sheet ' + i + '" loading="' + (i < 3 ? 'eager' : 'lazy') + '" width="' + (cap ? (i === 1 ? 761 : 1521) : 910) + '" height="' + (cap ? 1076 : 1287) + '">'); }
+    body = '<div class="dv pages" tabindex="0">' + a.join('') + '</div>'; }
+  return '<section class="rs doc"><div class="pa cr"><p class="mono sub">' + SUBT + '</p>' + ttl(d.t, 's') + '<a class="back" href="#' + o.route + '">← ' + esc(o.short || o.name) + '</a></div>' +
+    '<div class="pb wh"><div class="dbar"><span class="mono">' + esc(d.sub || (g === 'client' ? 'Client Resources' : o.short)) + '</span><button type="button" class="box" data-dl="' + esc(d.file || d.t) + '">Download</button></div>' + body + '<span class="mono scue" aria-hidden="true">Scroll</span></div></section>';
+}
+function methods() {
+  tone('ink', 'ink');
+  return '<section class="pg"><p class="mono" style="color:var(--crimson)">Resources · Public</p>' + ttl('Collaborative Methods') +
+    '<div class="tbsp"><b>Text to be supplied</b>This page outlines the process at the studio: how Collaborative Architecture sets up and runs its collaborations with clients, architects on record, consultants and research partners. It is open to every visitor, with no sign-in.</div>' +
+    '<a class="back" href="#resources">← Resources</a></section>';
+}
+function protocol() {
+  if (!inside('studio')) { location.replace('#resources-studio'); return ''; }   // studio rules: Studio Resources only
+  tone('ink', 'ink');
+  var R = function (n, h, b) { return '<div class="pr"><h3><span>' + n + '</span>' + h + '</h3><div>' + b + '</div></div>'; };
+  return '<section class="pg"><p class="mono" style="color:var(--crimson)">Studio Resources · Studio only · Proposed for review · Draft R13</p>' + ttl('Access protocol: approvals and access codes') +
+    R('01', 'Who may have access', '<p>The restricted area has four groups. A person belongs to one group and sees only that group’s resources.</p><ul><li><b>Client Resources:</b> clients and prospective clients in an active enquiry or engagement.</li><li><b>Architect on Record / Resident Architect:</b> the named contacts of a collaborating studio.</li><li><b>Consultants / Research Collaborators:</b> the named contacts of an appointed or invited consultant or research partner.</li><li><b>Studio Resources:</b> the studio’s own team.</li></ul>') +
+    R('02', 'Requesting access', '<ol><li>Access is requested through the studio coordinator, by email to ' + COORD + ' or from “Request access” on the sign-in page.</li><li>A request states the person’s full name, organization, role, work email, the project or enquiry it relates to, and the group asked for.</li><li>Only named individuals are registered. Shared mailboxes (info@, office@) and personal addresses used on behalf of an organization are declined.</li></ol>') +
+    R('03', 'Approval', '<ol><li><b>The studio coordinator approves</b> clients, architects on record, consultants and research collaborators. <b>A principal approves</b> Studio Resources.</li><li>Before approving, the coordinator checks that the person is a known contact on the project or enquiry, that the email belongs to their organization, and, for a first-time contact, confirms by a call or a reply to an address already on the studio’s file.</li><li>The coordinator sets the group. <b>Each authorization gives access for 24 hours.</b> Access ends by itself at the end of that time; there are no longer access periods.</li><li><b>Every further 24 hours needs a new authorization by the coordinator.</b> The only automatic step is the single replacement for an unused code, set out in 04.</li><li>Every authorization and refusal is entered in the access register: who, organization, group, project, authorized by, date and time, expiry.</li><li>Where there is doubt, the coordinator refers the request to a principal before any code is issued.</li></ol>') +
+    R('04', 'Generating the access code', '<ol><li>On approval the system creates the invitation: a sign-in link and an access code. Nobody chooses or types a code by hand.</li><li>A code is random, 12 characters, letters and numbers, without the look-alike characters 0, O, 1, l and I. It is unique to one person and one email address.</li><li><b>A code is valid for 24 hours from the time it is issued</b>, the same 24 hours as the authorization. After that it stops working, whether or not it was used.</li><li>To come back after 24 hours the person asks again, from “Request a new authorization” on the sign-in page or by email to the coordinator. The coordinator checks the request and authorizes it; only then is a new code created and sent to the registered email.</li><li><b>An unused code is replaced once, automatically.</b> If a code expires without ever having been used to sign in, the system issues one replacement code to the same registered email, valid for 24 hours from the time it is sent. The coordinator is notified and the replacement is entered in the access register. This rule is internal: it is not stated on the sign-in pages or in the invitation.</li><li><b>The replacement happens one time only.</b> If the replacement also expires, used or unused, nothing further is sent: the next code must be generated manually, on a new authorization by the coordinator. A code that was used at least once is never replaced automatically.</li><li>Issuing a new code cancels the earlier one. A code is never reused and never extended.</li><li>The site stores codes only in scrambled (hashed) form. The studio cannot read a code back.</li></ol>') +
+    R('05', 'The notification', '<p>The invitation goes only to the registered email, never by phone, chat or to a colleague. It states the validity in clear words, with the exact date and time:</p><div class="mail"><span class="mono">Sample notification</span><p><b>Subject:</b> Your access to Collaborative Architecture Resources (valid 24 hours)</p><p>Dear [Name],</p><p>You have been given access to <b>[Client Resources]</b> on collaborativearchitecture.com.</p><p>Sign in: collaborativearchitecture.com/resources/<br>Email: [registered email]<br>Access code: [XXXX-XXXX-XXXX]</p><p><b>This code is valid for 24 hours, until [17:50 IST, 6 December 2026].</b> After that time it will no longer work. To sign in again, choose “Request a new authorization” on the sign-in page or write to ' + COORD + '. A new code is sent once the studio coordinator has authorized it.</p><p>The code is for your use only. Please do not forward this email.</p><p>Studio Coordinator, Collaborative Architecture</p></div>') +
+    R('06', 'Signing in', '<ul><li>Sign-in needs the registered email and a code that has not expired.</li><li><b>The coordinator gets an email every time a person signs in</b>, at ' + COORD + ', with the person’s email, the area they entered, and the date and time (IST).</li><li>After five wrong attempts the sign-in pauses for 15 minutes and the coordinator is notified.</li><li>A signed-in session ends when the 24 hours end, on Sign out, or after 30 minutes without activity. A document open on screen closes when the 24 hours end.</li><li>The sign-in page shows the same message for an unknown email and a wrong code, so it never confirms who is registered.</li></ul>') +
+    R('07', 'Documents and downloads', '<ul><li>Each group sees only its own documents. Files are kept outside the public website and released only to a signed-in person.</li><li>A download link works for a few minutes and only for the person who asked for it.</li><li>Every sign-in and download is logged with the person’s email, the document, the date and the time.</li><li><b>Weekly download report.</b> Every Monday at 9:00 IST the system compiles a report from this log for the week before (Monday to Sunday) and emails it to ' + COORD + '. It is sent every week, also when there were no downloads. For each document it gives the number of downloads in the period and, for every download, the email that made it and its date and time (IST). It also lists sign-ins, codes issued, automatic replacements and failed attempts. The report goes to the studio only; clients, architects on record and consultants never see it.</li><li>The restricted pages are kept out of search engines and AI crawlers.</li></ul>') +
+    '<div class="pr"><h3><span>07A</span>Sample weekly download report</h3><div><div class="mail"><span class="mono">Sample report · sample data</span><p><b>To:</b> ' + COORD + '<br><b>Subject:</b> Resources: weekly download report, 30 November to 6 December 2026</p><table class="rep"><thead><tr><th>Document</th><th>Downloads</th><th>Email</th><th>Date and time (IST)</th></tr></thead><tbody><tr><td>Capability Statement</td><td>2</td><td>name@client-example.com</td><td>2 Dec 2026, 11:42</td></tr><tr><td></td><td></td><td>name@client-example.com</td><td>2 Dec 2026, 16:05</td></tr><tr><td>CA – COLLAB – VOL I</td><td>1</td><td>name@studio-example.com</td><td>4 Dec 2026, 09:18</td></tr><tr><td>Ethical Framework</td><td>0</td><td></td><td></td></tr></tbody></table><p style="margin-top:12px">Sign-ins: 4 · Codes issued: 3 · Automatic replacements: 1 · Failed attempts: 0</p></div></div></div>' +
+    R('08', 'Ending and reviewing access', '<ul><li>The coordinator can end a person’s access at once; any code in use stops working immediately.</li><li>Access is ended when an engagement closes, when a person leaves their organization, or when a code is reported shared or lost.</li><li>The access register is reviewed on the first working day of each quarter by the coordinator and a principal.</li><li>The log of sign-ins and downloads is kept for 12 months.</li></ul>') +
+    R('09', 'Decided on 5 December 2026', '<ul><li>The coordinator authorizes every 24-hour access.</li><li>A code that expires unused is replaced once, automatically, for 24 hours; after that a code is generated manually on a new authorization.</li><li>Access lasts 24 hours; after that a new authorization is needed.</li><li>Requests go to ' + COORD + '.</li><li>The download report is weekly.</li><li>The coordinator gets an email at every sign-in.</li></ul>') +
+    '<a class="back" href="#resources-studio">← Studio Resources</a></section>';
+}
+var ROUTES = { home: home, resources: landing, 'resources-methods': methods, 'resources-client': function () { return gate('client'); }, 'resources-consultant': consultant,
+  'resources-aor': function () { return gate('aor'); }, 'resources-consultants': function () { return gate('cons'); }, 'resources-studio': function () { return gate('studio'); }, 'access-protocol': protocol };
+if (window.CM) ROUTES['resources-methods'] = function () { return window.CM.page(tone); };
+Object.keys(DOCS).forEach(function (k) { ROUTES[k] = function () { return doc(k); }; });
+
+function tone(l, r) { hdr.style.setProperty('--hl', l === 'white' ? '#fff' : 'var(--ink)'); hdr.style.setProperty('--hr', r === 'white' ? '#fff' : 'var(--ink)'); hdr.dataset.l = l; hdr.dataset.r = r; }
+var first = true;
+function render() {
+  var r = (location.hash || '#home').slice(1); if (!ROUTES[r]) r = 'home';
+  var h = ROUTES[r](); if (!h && location.hash.slice(1) !== r) return;
+  app.innerHTML = h; window.scrollTo(0, 0);
+  if (window.matchMedia('(max-width:860px)').matches) { var st = app.querySelector('.rs'); var ft = st ? st.firstElementChild : null; var one = ft && ft.classList.contains('cr') ? 'white' : 'ink'; if (st) tone(one, one); }
+  document.querySelectorAll('[data-nav]').forEach(function (a) { if (r.indexOf('resources') === 0) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  var t = app.querySelector('.ttl'); if (t) { t.classList.add('pre'); requestAnimationFrame(function () { requestAnimationFrame(function () { t.classList.remove('pre'); }); }); }
+  if (!first) app.focus({ preventScroll: true }); first = false;
+  delete S._expired;
+}
+window.addEventListener('hashchange', render);
+
+/* ---- actions ---- */
+var toastT; function toast(m) { var t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 5200); }
+document.addEventListener('submit', function (ev) {
+  var f = ev.target.closest('[data-si]'); if (!f) return; ev.preventDefault();
+  var e = f.elements.e.value.trim(), c = f.elements.c.value.trim(), er = f.querySelector('[data-err]');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) || !c) { er.textContent = 'Enter your registered email and your access code.'; er.hidden = false; return; }
+  S[f.dataset.si] = { e: e, until: Date.now() + 24 * 3600 * 1000 }; save(); render();
+});
+document.addEventListener('click', function (ev) {
+  var t = ev.target, a;
+  if ((a = t.closest('[data-off]'))) { ev.preventDefault(); toast('This link goes to the existing page on the site. It is switched off in this draft.'); return; }
+  if ((a = t.closest('[data-req]'))) { ev.preventDefault(); toast('Requests go to the studio coordinator, who authorizes each 24-hour access: ' + COORD + '. On the site this opens a short request form.'); return; }
+  if ((a = t.closest('[data-dl]'))) { toast('Download: ' + a.dataset.dl + '. Downloads are switched off in this draft.'); return; }
+  if ((a = t.closest('[data-out]'))) { delete S[a.dataset.out]; save(); render(); return; }
+  if (t.closest('#menu-open')) { menu(true); return; }
+  if (t.closest('[data-mx]') || t.closest('.menu a')) { menu(false); }
+  if (t.closest('#rv-s')) { var s = $('#scr'); s.hidden = !s.hidden; $('#rv-s').setAttribute('aria-expanded', String(!s.hidden)); return; }
+  if (t.closest('#rv-r')) { S = {}; save(); render(); toast('Signed out of every area.'); return; }
+  if ((a = t.closest('#scr a'))) { $('#scr').hidden = true; var d = a.dataset; if (d.in) { d.in.split(',').forEach(function (g) { S[g] = { e: 'name@example.com', until: Date.now() + 24 * 3600 * 1000 }; }); } if (d.out) delete S[d.out]; if (d.exp) S._expired = d.exp; save(); if (location.hash === a.getAttribute('href')) render(); if (d.menu) setTimeout(function () { menu(true); }, 60); }
+});
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { menu(false); $('#scr').hidden = true; } });
+function menu(on) { var m = $('#menu'); if (on) { m.hidden = false; requestAnimationFrame(function () { m.classList.add('open'); }); } else if (!m.hidden) { m.classList.remove('open'); setTimeout(function () { m.hidden = true; }, 500); } $('#menu-open').setAttribute('aria-expanded', String(!!on)); }
+
+/* ---- all screens, for the review ---- */
+var SC = [['Home: “Go to” with Resources', 'home'], ['Menu with Resources', 'home', 'menu:1'], ['Resources', 'resources'], ['Collaborative Methods (public)', 'resources-methods'],
+  ['Client Resources: sign in', 'resources-client', 'out:client'], ['Client Resources: expired code', 'resources-client', 'out:client,exp:client'], ['Client Resources: signed in', 'resources-client', 'in:client'],
+  ['Capability Statement', 'resources-client-capability', 'in:client'], ['Project Enquiry Form', 'resources-client-enquiry', 'in:client'], ['Ethical Framework (Client)', 'resources-client-ethics', 'in:client'],
+  ['Consultant Resources', 'resources-consultant'], ['Architect on Record: sign in', 'resources-aor', 'out:aor'], ['Architect on Record: signed in', 'resources-aor', 'in:aor'],
+  ['Architects on Record Engagement Framework', 'resources-aor-framework', 'in:aor'], ['Ethical Framework (Architect on Record)', 'resources-aor-ethics', 'in:aor'],
+  ['Consultants: sign in', 'resources-consultants', 'out:cons'], ['Consultants: signed in', 'resources-consultants', 'in:cons'],
+  ['Consultants’ Engagement Framework', 'resources-consultants-framework', 'in:cons'], ['Ethical Framework (Consultants)', 'resources-consultants-ethics', 'in:cons'],
+  ['Studio Resources: sign in', 'resources-studio', 'out:studio'], ['Studio Resources: signed in', 'resources-studio', 'in:studio'], ['Access protocol (studio only)', 'access-protocol', 'in:studio']];
+$('#scr-l').innerHTML = SC.map(function (s, i) { var d = (s[2] || '').split(',').filter(Boolean).map(function (p) { var q = p.split(':'); return 'data-' + q[0] + '="' + q[1] + '"'; }).join(' '); return '<li><a href="#' + s[1] + '" ' + d + '><i>' + (i < 9 ? '0' : '') + (i + 1) + '</i>' + esc(s[0]) + '</a></li>'; }).join('');
+render();
+})();
+</script>
+</body>
+</html>
