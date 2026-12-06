@@ -63,12 +63,11 @@ f = f'{D}/docs/ethics/file.pdf'; shutil.copy(f, f + '.bak'); open(f, 'ab').write
 c, r = call(cl, 'ticket', dict(g='client', d='ethics')); c, b, h = fetch(cl, r['url']); time.sleep(0.3)
 ok('a changed file is blocked and the studio told', c == 503 and any('blocked' in x['subject'] for x in mails()[n0:])); shutil.move(f + '.bak', f)
 
-c, r = call(st, 'register'); row = r['rows'][0]; ok('register lists the code, without the code', c == 200 and row['e'] == 'sara.khan@client.com' and row['state'] == 'In use' and 'code' not in row and 'h' not in row, r)
-c, r = call(cl, 'register'); ok('register is for the studio only', c == 401)
-c, r = call(st, 'end', dict(id=row['id'])); ok('access ended by the studio', c == 200, r)
-c, b, h = call(cl, 'page', raw=True, g='client', d='capability', p=1); ok('ended access stops at once', c == 401)
-c, r = call(cl, 'signin', dict(g='client', e='sara.khan@client.com', c=code)); ok('an ended code no longer signs in', c == 401)
-
+c, r = call(st, 'register'); ok('there is no register in the studio area', c == 404, r)
+c, r = call(st, 'end', dict(id='x')); ok('and no ending of access from the site', c in (404, 405), r)
+c, r = call(cl, 'state'); ok('a client is told only of the client documents', sorted(r['docs']) == ['capability', 'enquiry', 'ethics'], r)
+c, r = call(st, 'state'); ok('the studio is told of no document yet', r['docs'] == {}, r)
+c, b, h = call(st, 'page', raw=True, g='studio', d='capability', p=1); ok('and cannot open the clients’ documents', c == 404)
 c, r = call(st, 'issue', dict(n='Ravi', m='ravi@aor.com', o='AoR Studio', p='Tower', area='aor', k='1')); c1 = r['code']
 c, r = call(st, 'issue', dict(n='Ravi', m='ravi@aor.com', o='AoR Studio', p='Tower', area='aor', k='1')); c2 = r['code']
 a1, _ = client(); c, r = call(a1, 'signin', dict(g='aor', e='ravi@aor.com', c=c1)); ok('an earlier code is cancelled by a new one', c == 401)

@@ -31,10 +31,9 @@ async def run(pw, name, vp, mobile):
     code = (await p.inner_text('.icc > b')).strip(); out = await p.inner_text('#ic-out')
     ok(name + ' issue: code shown, mails confirmed', re.fullmatch(r'[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}', code) and 'has been sent to' in out and 'has gone to' in out, out)
     ok(name + ' issue: invitation mailed', any(code in x['body'] and x['to'] == em for x in mails()[n0:]))
-    await p.goto(B + '/resources/access/#studio-register'); await p.wait_for_selector('table.reg'); await shot('05-register')
-    ok(name + ' register: lists the person', em in await p.inner_text('table.reg'))
-    await p.goto(B + '/resources/access/#studio-protocol'); await p.wait_for_timeout(500); await shot('06-protocol')
-    ok(name + ' protocol: opens with the status note', 'In the system today' in await p.inner_text('#app'))
+    await p.goto(B + '/resources/access/#studio'); await p.wait_for_selector('.items')
+    ok(name + ' studio: only the one task and the studio documents', (await p.locator('.items li').count()) == 2 and 'to be supplied' in (await p.inner_text('.items')).lower())
+    await p.goto(B + '/resources/access/#studio-register'); await p.wait_for_timeout(500); ok(name + ' studio: no register page', await p.evaluate('location.hash') == '#studio' and await p.locator('table.reg').count() == 0)
     # the invited person, in a separate browser
     c2 = await b.new_context(viewport=vp, is_mobile=mobile, has_touch=mobile, accept_downloads=True); q = await c2.new_page(); q.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None); q.on('pageerror', lambda e: errs.append(str(e)))
     await q.goto(B + '/resources/access/#client-capability'); await q.wait_for_selector('form[data-si=client]')
@@ -48,10 +47,7 @@ async def run(pw, name, vp, mobile):
     await q.goto(B + '/resources/access/#client-capability'); await q.wait_for_selector('.dv img'); await loaded(q); await q.wait_for_timeout(700); await q.screenshot(path=f'{SH}/{name}-10-capability.png')
     await q.goto(B + '/resources/access/#architect-on-record-framework'); await q.wait_for_selector('form[data-si=aor]'); ok(name + ' client cannot open the architect on record area', True); await q.screenshot(path=f'{SH}/{name}-11-aor-gate.png')
     await q.goto(B + '/resources/access/#consultant'); await q.wait_for_selector('.halves'); await q.screenshot(path=f'{SH}/{name}-12-consultant.png')
-    # the studio ends the access; the person's page follows
-    await p.goto(B + '/resources/access/#studio-register'); await p.wait_for_selector('[data-end]'); row = p.locator('tr', has_text=em).locator('[data-end]')
-    await row.click(); await row.click(); await p.wait_for_timeout(900); ok(name + ' register: access ended', 'Ended' in await p.locator('tr', has_text=em).first.inner_text())
-    await q.goto(B + '/resources/access/#client-enquiry'); await q.wait_for_selector('form[data-si=client]'); ok(name + ' client: the open page closes once access is ended', True)
+    await p.goto(B + '/resources/access/#studio'); await p.wait_for_selector('[data-out]')
     await p.click('[data-out]'); await p.wait_for_selector('form[data-si=studio]'); ok(name + ' studio: sign out', True)
     errs = [e for e in errs if '401 (Unauthorized)' not in e]   # refused sign-ins and refused sheets are the server doing its work
     ok(name + ' no console or policy errors', not errs, errs); await b.close()

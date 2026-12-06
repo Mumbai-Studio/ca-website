@@ -158,6 +158,7 @@ class MD(HTMLParser):
             return
         if tag in ('h1', 'h2', 'h3', 'p', 'li', 'figcaption', 'span') and s.buf is None and (tag != 'span' or 'mono' in (a.get('class') or '')): s.buf = []; s.tag = tag
         elif tag == 'br' and s.buf is not None: s.buf.append(' ')
+        elif tag == 'span' and s.buf is not None and 'ln' in (a.get('class') or '').split(): s.buf.append(' ')   # a title set on two lines is two words
         elif tag == 'a' and s.buf is None and a.get('href', '').startswith('/'): s.buf = []; s.tag = 'a'; s.href = a['href']
     def handle_endtag(s, tag):
         if s.skip:
@@ -178,7 +179,7 @@ def markdown(path, p):
 
 def write(cssf, jsf):
     for path, p in PAGES.items():
-        wr(os.path.join(up, path.strip('/'), 'index.html'), doc(path, p, cssf, jsf))
+        wr(os.path.join(up, path.strip('/'), 'index.html'), doc(path, p, cssf, jsf).replace('</span></span><span class="ln">', '</span></span> <span class="ln">'))
         wr(os.path.join(up, path.strip('/'), 'index.md'), markdown(path, p))
 wr(os.path.join(out, 'work', 'all.css'), css); wr(os.path.join(out, 'work', 'selectors.json'), json.dumps(sorted(set(selectors(css, []))), ensure_ascii=False))
 wr(os.path.join(out, 'work', 'probe.json'), json.dumps({s: probe(s) for s in set(selectors(css, []))}, ensure_ascii=False))
@@ -190,15 +191,7 @@ wr(os.path.join(up, cssf), css); wr(os.path.join(up, jsf), js); write(cssf, jsf)
 
 # ---------------------------------------------------------------- the restricted areas: one page, shown only as far as the server allows
 src = rd(os.path.join(draft, 'page.html'))
-i = src.index('function protocol() {'); j = src.index('function issue() {', i); proto = src[i:j]
-proto = sub(proto, "if (!inside('studio')) { location.replace('#resources-studio'); return ''; }", "if (!inside('studio')) { go('studio'); return ''; }", 1, 'protocol gate')
-proto = sub(proto, '<a class="back" href="#resources-studio">', '<a class="back" href="#studio">', 1, 'protocol back')
-STATUS = ("R('00', 'In the system today', '<p>This page sets out the rules. Most of them are carried out by the system; a few are still done by hand.</p>"
-    "<ul><li><b>Done by the system:</b> the Studio sign-in; issuing a code (04) with the invitation, the copy to the issuer and the notice to ' + COORD + ' (05); the 24 hours of a code and of the access it gives; the single automatic replacement of an unused code; the sign-in notice and the pause after five wrong attempts (06); the weekly report (07); download links of 15 minutes and three fetches, and the fingerprint check at every download (07B, 07C); the access register and ending access (08); the 12 months of records.</li>"
-    "<li><b>Done by hand for now:</b> documents are placed on the server by the host, from files the studio has checked; there is no upload screen, no automatic malware scan and no weekly re-scan yet (07B). There is no Roles screen yet: the coordinator and the deputy are named by the principals, and any signed-in member of the studio can end a person’s access (03B, 08). The monthly check of web filters and the mail records (SPF, DKIM, DMARC) are the studio’s and the host’s tasks (07C).</li></ul>') +\n    ")
-proto = sub(proto, "ttl('Access protocol: approvals and access codes') +\n    ", "ttl('Access protocol: approvals and access codes') +\n    " + STATUS, 1, 'protocol status')
-assert 'resources-' not in proto and 'data-off' not in proto, [m.start() for m in re.finditer('resources-', proto)]
-ajs = sub(rd(os.path.join(here, 'access.src.js')), '/*PROTOCOL*/', proto, 1, 'protocol')
+ajs = rd(os.path.join(here, 'access.src.js'))
 acss = '\n'.join(re.findall(r'<style>(.*?)</style>', src, re.S)); acss = re.sub(r'/\*.*?\*/', '', acss, flags=re.S)
 acss = ('/* Resources, the restricted areas. No other page of the site loads this file. */\n' + acss +
     '\n.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:99;background:#fff;color:var(--ink);padding:10px 14px}'

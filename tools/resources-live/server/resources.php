@@ -194,7 +194,6 @@ function res_report(int $monday9): void {
     $line('SIGN-INS', $by['signin'] ?? [], fn($e) => $e['email'] . '  (' . RES_AREAS[$e['area']] . ')');
     $line('CODES ISSUED', $by['issued'] ?? [], fn($e) => $e['email'] . '  (' . RES_AREAS[$e['area']] . '), by ' . $e['by']);
     $line('AUTOMATIC REPLACEMENTS', $by['replaced'] ?? [], fn($e) => $e['email'] . '  (' . RES_AREAS[$e['area']] . ')');
-    $line('ACCESS ENDED', $by['ended'] ?? [], fn($e) => $e['email'] . ', by ' . $e['by']);
     $line('FAILED ATTEMPTS', $by['failed'] ?? [], fn($e) => $e['email'] . '  (' . RES_AREAS[$e['area']] . ')' . (!empty($e['paused']) ? '  PAUSED' : ''));
     res_notify('Resources: weekly report, ' . date('j M', $from) . ' to ' . date('j M Y', $to - 86400), $t);
 }
@@ -202,7 +201,7 @@ function res_report(int $monday9): void {
 /* ---------- requests ---------- */
 header('X-Robots-Tag: noindex, nofollow');
 $a = (string) ($_GET['a'] ?? '');
-$post = ['signin', 'signout', 'issue', 'end', 'ticket'];
+$post = ['signin', 'signout', 'issue', 'ticket'];
 if (in_array($a, $post, true)) ca_guard();
 elseif (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') ca_json(405, ['ok' => false, 'error' => 'Not accepted.']);
 res_maintain();
@@ -220,8 +219,8 @@ if ($a === 'check') {
 
 if ($a === 'state') {
     $out = []; foreach (res_session() as $g => $v) $out[$g] = ['e' => $v['e'], 'until' => $v['exp'] * 1000];
-    $docs = []; foreach (res_manifest() as $id => $d) $docs[$id] = ['pages' => (int) $d['pages'], 'areas' => $d['areas']];
-    ca_json(200, ['ok' => true, 'areas' => (object) $out, 'docs' => $docs, 'now' => time() * 1000]);
+    $docs = []; foreach (res_manifest() as $id => $d) { if (array_intersect(array_keys($out), (array) $d['areas'])) $docs[$id] = ['pages' => (int) $d['pages'], 'areas' => $d['areas'], 'title' => (string) $d['title'], 'code' => (string) ($d['code'] ?? ''), 'wide' => !empty($d['wide'])]; }   // only what this visitor's areas hold
+    ca_json(200, ['ok' => true, 'areas' => (object) $out, 'docs' => (object) $docs, 'now' => time() * 1000]);
 }
 
 if ($a === 'signin') {
@@ -270,33 +269,9 @@ if ($a === 'issue') {
     ca_json(200, ['ok' => true, 'code' => $r['code'], 'until' => $r['exp'] * 1000, 'at' => $r['at'] * 1000, 'sent' => $r['sent'], 'told' => $r['told'], 'by' => $me['e'], 'notify' => $cfg['notify']]);
 }
 
-if ($a === 'register') {
-    res_need('studio'); $now = time(); $out = [];
-    foreach (array_slice(array_reverse(res_get('codes')), 0, 300) as $c) {
-        $state = $c['ended'] ? 'Ended' : ($c['exp'] <= $now ? ($c['used'] ? 'Expired' : 'Expired, unused') : ($c['used'] ? 'In use' : 'Issued, not yet used'));
-        $out[] = ['id' => $c['id'], 'area' => RES_AREAS[$c['g']], 'e' => $c['e'], 'n' => $c['n'], 'o' => $c['o'], 'p' => $c['p'], 'by' => $c['by'] . ($c['auto'] !== '' ? ' (automatic replacement)' : ''),
-                  'at' => $c['at'] * 1000, 'exp' => $c['exp'] * 1000, 'state' => $state . ($c['ended'] && $c['endby'] !== '' ? ' (' . $c['endby'] . ')' : ''), 'live' => !$c['ended'] && $c['exp'] > $now];
-    }
-    ca_json(200, ['ok' => true, 'rows' => $out]);
-}
-
-if ($a === 'end') {
-    $me = res_need('studio'); $id = ca_field('id', 20);
-    $c = res_locked(function () use ($id, $me) {
-        $all = res_get('codes'); $now = time(); $hit = null;
-        foreach ($all as &$r) { if ($r['id'] === $id && !$r['ended'] && $r['exp'] > $now) { $r['ended'] = $now; $r['endby'] = $me['e']; $hit = $r; } } unset($r);
-        if ($hit) { res_put('codes', $all); $ss = res_get('sessions'); foreach ($ss as $k => $s) { foreach ((array) $s['g'] as $g => $v) { if (($v['cid'] ?? '') === $id) unset($ss[$k]['g'][$g]); } if (!$ss[$k]['g']) unset($ss[$k]); } res_put('sessions', $ss); }
-        return $hit;
-    });
-    if (!$c) ca_json(404, ['ok' => false, 'error' => 'That access has already ended.']);
-    res_log('ended', ['id' => $id, 'email' => $c['e'], 'area' => $c['g'], 'by' => $me['e']]);
-    res_notify('Access ended: ' . $c['e'] . ', ' . RES_AREAS[$c['g']], "Access was ended before its time.\n\nEmail: " . $c['e'] . "\nArea: " . RES_AREAS[$c['g']] . "\nEnded by: " . $me['e'] . "\nTime: " . res_when(time()) . "\n");
-    ca_json(200, ['ok' => true]);
-}
-
 /* documents: a sheet as a picture, or the file itself through a short-lived link */
 $doc = function (string $id, string $g): array {
-    $m = res_manifest(); if (!isset($m[$id]) || !in_array($g, (array) $m[$id]['areas'], true)) ca_json(404, ['ok' => false, 'error' => 'Not found.']);
+    $m = res_manifest(); if (!preg_match('/^[a-z0-9-]{1,40}$/', $id) || !isset($m[$id]) || !in_array($g, (array) $m[$id]['areas'], true)) ca_json(404, ['ok' => false, 'error' => 'Not found.']);
     return $m[$id];
 };
 if ($a === 'page') {

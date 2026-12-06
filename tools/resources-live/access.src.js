@@ -7,7 +7,7 @@ var app = $('#app'), hdr = $('#hdr'), API = '/api/resources.php', COORD = 'enqui
 var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 if (!app || !window.fetch) return;
 
-var S = {}, PAGES = {}, ready = false, expired = '', IC = null, REG = null;
+var S = {}, PAGES = {}, ready = false, expired = '', IC = null, SD = {};
 function inside(g) { return !!(S[g] && S[g].until > Date.now()); }
 function until(t) { var d = new Date(t); return d.toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'long', year: 'numeric' }); }
 function api(a, data) {
@@ -21,7 +21,7 @@ function refresh() {
     if (!j.ok) return;
     var was = Object.keys(S).filter(inside), now = j.areas || {};
     was.forEach(function (g) { if (!now[g] && g !== 'studio') expired = g; });
-    S = now; Object.keys(j.docs || {}).forEach(function (k) { PAGES[k] = j.docs[k].pages; }); ready = true;
+    S = now; SD = {}; Object.keys(j.docs || {}).forEach(function (k) { PAGES[k] = j.docs[k].pages; if (j.docs[k].areas.indexOf('studio') > -1) SD[k] = j.docs[k]; }); ready = true;
   });
 }
 
@@ -36,7 +36,7 @@ var G = {
   cons: { name: 'Consultants / Collaborators', short: 'Consultants', route: 'consultants', parent: 'consultant',
     items: [{ t: 'Consultants’ Engagement Framework', view: 'consultants-framework', dl: 'consultants' }, { t: EF, view: 'consultants-ethics', dl: 'ethics' }] },
   studio: { name: 'Studio Resources', route: 'studio', gate: 'crimson',
-    items: [{ t: 'Issue access code', view: 'studio-issue' }, { t: 'Access register', view: 'studio-register' }, { t: 'Studio documents', tbs: 1 }, { t: 'Access protocol', view: 'studio-protocol' }] }
+    items: [{ t: 'Issue access code', view: 'studio-issue' }] }
 };
 var DOCS = {
   'client-capability': { g: 'client', id: 'capability', t: 'Capability Statement', sub: 'Selected Work 2004–2026', cap: 1 },
@@ -75,9 +75,13 @@ function gate(g) {
 }
 function who(g) { return '<p class="mono who"><span>Signed in · ' + esc(S[g].e) + '</span>' + (g === 'studio' ? '' : '<span>Access valid until ' + esc(until(S[g].until)) + '</span>') + '<button type="button" data-out="' + g + '">Sign out</button></p>'; }
 function list(g) {
-  var o = G[g]; tone('white', 'ink');
+  var o = G[g], items = o.items; tone('white', 'ink');
+  if (g === 'studio') {   /* the team's own documents follow the one task of this area */
+    var ks = Object.keys(SD).sort(function (a, b) { return SD[a].title < SD[b].title ? -1 : 1; });
+    items = items.concat(ks.length ? ks.map(function (k) { return { t: SD[k].title, view: 'studio-' + k, dl: k }; }) : [{ t: 'Studio documents', tbs: 1 }]);
+  }
   return '<section class="rs"><div class="pa cr"><p class="mono sub">' + SUBT + '</p>' + ttl(o.name, o.parent ? 's' : '') + (o.parent ? '<a class="back" href="#consultant">← Consultant Resources</a>' : '<a class="back" href="/resources/">← Resources</a>') + '</div>' +
-    '<div class="pb wh">' + who(g) + '<ul class="items">' + o.items.map(function (i) {
+    '<div class="pb wh">' + who(g) + '<ul class="items">' + items.map(function (i) {
       var acts = i.tbs ? '<span class="box tbs">To be supplied</span>' : (i.dl ? '<button type="button" class="box" data-dl="' + i.dl + '" data-g="' + g + '">Download</button>' : '');
       return '<li><h3>' + (i.view ? '<a href="#' + i.view + '">' + esc(i.t) + '</a>' : esc(i.t)) + '</h3>' + (acts ? '<div class="acts">' + acts + '</div>' : '') + '</li>';
     }).join('') + '</ul></div></section>';
@@ -89,7 +93,8 @@ function consultant() {
     '<a href="#consultants"><b>Consultants /<br>Research Collaborators</b><span class="mono">Restricted | Sign in →</span></a></div></section>';
 }
 function doc(r) {
-  var d = DOCS[r], g = d.g, o = G[g];
+  var d = DOCS[r] || { g: 'studio', id: r.slice(7), t: (SD[r.slice(7)] || {}).title || '', sub: (SD[r.slice(7)] || {}).code || '', cap: !!(SD[r.slice(7)] || {}).wide }, g = d.g, o = G[g];
+  if (g === 'studio' && inside(g) && !SD[d.id]) { go('studio'); return ''; }
   if (!inside(g)) { go(o.route); return ''; }
   tone('white', 'ink');
   var n = PAGES[d.id] || 0, a = [], i, pt;
@@ -101,7 +106,6 @@ function doc(r) {
   return '<section class="rs doc"><div class="pa cr"><p class="mono sub">' + SUBT + '</p>' + ttl(d.t, 's') + '<a class="back" href="#' + o.route + '">← ' + esc(o.short || o.name) + '</a></div>' +
     '<div class="pb wh"><div class="dbar"><span class="mono">' + esc(d.sub) + '</span><button type="button" class="box" data-dl="' + d.id + '" data-g="' + g + '">Download</button></div><div class="dv pages" tabindex="0">' + a.join('') + '</div><span class="mono scue" aria-hidden="true">Scroll</span></div></section>';
 }
-/*PROTOCOL*/
 var AREAS = { client: 'Client Resources', aor: 'Architect on Record / Resident Architect', cons: 'Consultants / Research Collaborators' };
 function issue() {
   if (!inside('studio')) { go('studio'); return ''; }
@@ -128,33 +132,19 @@ function issue() {
     '<p class="err" data-err hidden role="alert"></p><button class="sbtn" type="submit">' + (IC && IC.code ? 'Generate a new code' : 'Generate code') + '</button></form>' + o + '</div>' +
     '<a class="back" href="#studio">← Studio Resources</a></section>';
 }
-function register() {
-  if (!inside('studio')) { go('studio'); return ''; }
-  tone('ink', 'ink');
-  var body;
-  if (!REG) { body = '<p class="icn">Loading the register…</p>'; api('register').then(function (j) { if (j.ok) { REG = j.rows; if (route() === 'studio-register') render(); } else if (j.status === 401) { S = {}; render(); } }); }
-  else if (!REG.length) body = '<p class="icn">No access code has been issued yet.</p>';
-  else body = '<div class="regw"><table class="reg"><thead><tr><th>Person</th><th>Area</th><th>Project or enquiry</th><th>Issued</th><th>Expires</th><th>State</th><th></th></tr></thead><tbody>' + REG.map(function (r) {
-      return '<tr><td><b>' + esc(r.n) + '</b><br>' + esc(r.e) + '<br><span>' + esc(r.o) + '</span></td><td>' + esc(r.area) + '</td><td>' + esc(r.p) + '</td><td>' + esc(until(r.at)) + '<br><span>by ' + esc(r.by) + '</span></td><td>' + esc(until(r.exp)) + '</td><td>' + esc(r.state) + '</td><td>' +
-        (r.live ? '<button type="button" class="box" data-end="' + esc(r.id) + '">End access</button>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
-  return '<section class="pg"><p class="mono" style="color:var(--crimson)">Studio Resources · Studio only</p>' + ttl('Access register') + who('studio') +
-    '<p class="icn" style="max-width:52em;margin-bottom:22px">Every access code issued, newest first. Codes themselves are not kept in readable form. “End access” stops a person’s code and any open session at once, and tells ' + COORD + '.</p>' + body +
-    '<a class="back" href="#studio">← Studio Resources</a></section>';
-}
-
 var ROUTES = { client: function () { return gate('client'); }, consultant: consultant, 'architect-on-record': function () { return gate('aor'); }, consultants: function () { return gate('cons'); },
-  studio: function () { return gate('studio'); }, 'studio-issue': issue, 'studio-register': register, 'studio-protocol': protocol };
+  studio: function () { return gate('studio'); }, 'studio-issue': issue };
 Object.keys(DOCS).forEach(function (k) { ROUTES[k] = function () { return doc(k); }; });
 
 function tone(l, r) { hdr.style.setProperty('--hl', l === 'white' ? '#fff' : 'var(--ink)'); hdr.style.setProperty('--hr', r === 'white' ? '#fff' : 'var(--ink)'); hdr.setAttribute('data-l', l); hdr.setAttribute('data-r', r); }
-function route() { var r = decodeURIComponent((location.hash || '').slice(1)); return ROUTES[r] ? r : 'client'; }
+function sdoc(r) { return r.indexOf('studio-') === 0 && /^[a-z0-9-]{1,40}$/.test(r.slice(7)) && !ROUTES[r]; }
+function route() { var r = decodeURIComponent((location.hash || '').slice(1)); return ROUTES[r] || sdoc(r) ? r : 'client'; }
 function go(r) { if (location.hash !== '#' + r) location.replace('#' + r); else render(); }
 var first = true;
 function render() {
   if (!ready) return;
-  var r = route(), h = ROUTES[r]();
+  var r = route(), h = ROUTES[r] ? ROUTES[r]() : doc(r);
   if (!h) return;
-  if (r !== 'studio-register') REG = null;
   app.innerHTML = h; window.scrollTo(0, 0);
   if (window.matchMedia('(max-width:860px)').matches) { var st = app.querySelector('.rs'), ft = st ? st.firstElementChild : null, one = ft && ft.classList.contains('cr') ? 'white' : 'ink'; if (st) tone(one, one); }
   if (!first) app.focus({ preventScroll: true }); first = false;
@@ -182,7 +172,7 @@ document.addEventListener('submit', function (ev) {
     api('signin', { g: g, e: e, c: c }).then(function (j) {
       busy(f, false);
       if (!j.ok) { er.textContent = j.error || 'Sign-in did not work. Please try again.'; er.hidden = false; return; }
-      S[g] = j.area; expired = ''; render();
+      S[g] = j.area; expired = ''; refresh().then(render);
     });
     return;
   }
@@ -205,7 +195,7 @@ document.addEventListener('submit', function (ev) {
 });
 document.addEventListener('click', function (ev) {
   var t = ev.target, a;
-  if ((a = t.closest('[data-out]'))) { var g = a.getAttribute('data-out'); api('signout', { g: g }).then(function () { delete S[g]; if (g === 'studio') { IC = null; REG = null; } render(); }); return; }
+  if ((a = t.closest('[data-out]'))) { var g = a.getAttribute('data-out'); api('signout', { g: g }).then(function () { delete S[g]; if (g === 'studio') IC = null; render(); }); return; }
   if ((a = t.closest('[data-dl]'))) {
     a.disabled = true;
     api('ticket', { g: a.getAttribute('data-g'), d: a.getAttribute('data-dl') }).then(function (j) {
@@ -217,16 +207,12 @@ document.addEventListener('click', function (ev) {
     return;
   }
   if (t.closest('[data-ic-new]')) { IC = null; render(); var fi = $('.ic input[name=n]'); if (fi) fi.focus(); return; }
-  if ((a = t.closest('[data-end]'))) {
-    if (a.getAttribute('data-sure') !== '1') { a.setAttribute('data-sure', '1'); a.textContent = 'Confirm: end access'; return; }
-    a.disabled = true;
-    api('end', { id: a.getAttribute('data-end') }).then(function (j) { if (!j.ok && j.status !== 404) toast(j.error || 'That did not work. Please try again.'); REG = null; render(); });
-  }
 });
 
 /* sessions end on the server; the page follows: every minute, and when the visitor comes back to the tab */
 function follow() { var was = JSON.stringify(Object.keys(S).filter(inside)); refresh().then(function () { if (JSON.stringify(Object.keys(S).filter(inside)) !== was) render(); }); }
 window.setInterval(function () { if (!document.hidden) follow(); }, 60000);
+var lastF = 0; app.addEventListener('error', function (ev) { if (ev.target && ev.target.tagName === 'IMG' && Date.now() - lastF > 5000) { lastF = Date.now(); follow(); } }, true);   /* a sheet the server refuses: the access has ended */
 var lastF = 0; app.addEventListener('error', function (ev) { if (ev.target && ev.target.tagName === 'IMG' && Date.now() - lastF > 5000) { lastF = Date.now(); follow(); } }, true);   /* a sheet the server refuses: the access has ended */
 document.addEventListener('visibilitychange', function () { if (!document.hidden) follow(); });
 refresh().then(function () { if (!ready) { app.innerHTML = '<section class="pg"><p class="mono" style="color:var(--crimson)">Resources</p>' + ttl('Private access') + '<p>This area is not available at the moment. Please try again shortly, or write to <a href="mailto:' + COORD + '">' + COORD + '</a>.</p><a class="back" href="/resources/">← Resources</a></section>'; return; } render(); });
