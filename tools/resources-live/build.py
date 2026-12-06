@@ -20,7 +20,7 @@ def sub(t, a, b, n=1, what=''):
     c = t.count(a)
     if c != n: raise SystemExit(f'{what}: expected {n} of {a[:90]!r}, found {c}')
     return t.replace(a, b)
-up = os.path.join(out, 'upload'); shutil.rmtree(out, ignore_errors=True)
+up = os.path.join(out, 'upload'); shutil.rmtree(up, ignore_errors=True); shutil.rmtree(os.path.join(out, 'work'), ignore_errors=True)
 
 # ---------------------------------------------------------------- pictures
 PICS = {'innovative': 'The Souk, Dubai Design Week', 'responsive': 'Urnes Stave Heritage Center', 'performative': 'BGRT Mumbai', 'collaborative': 'Cascadia, with J. MAYER H. und Partner',
@@ -55,8 +55,7 @@ LAND = ('<section class="rs land" data-tone="ink,white" data-tonem="ink,ink"><di
         '<p>Designed for our clients, consultants, collaborators, and internal teams, the platform provides access to relevant project information, professional resources and working documents. Each access level is tailored to the nature of the engagement and the requirements of the respective partnership.</p>'
         '<p>Access to this private resource environment is by authorization. To initiate the onboarding process and obtain the appropriate access credentials, please contact the Studio Coordinator.</p></div></div>'
         '<div class="pb cr"><span class="mono lab">Public</span><nav class="doors" aria-label="Public"><a href="/resources/collaborative-methods/">Collaborative Methods</a></nav><hr class="rule">'
-        '<span class="mono lab">Restricted | By authorization</span><ul class="doors off"><li>Client Resources</li><li>Consultant Resources</li><li>Studio Resources</li></ul>'
-        '<a class="sbtn" href="/contact/" data-studio="mumbai">Contact the studio</a></div></section>')
+        '<span class="mono lab">Restricted | Private access</span><nav class="doors" aria-label="Restricted"><a href="/resources/access/#client" rel="nofollow">Client Resources</a><a href="/resources/access/#consultant" rel="nofollow">Consultant Resources</a><a href="/resources/access/#studio" rel="nofollow">Studio Resources</a></nav></div></section>')
 
 # ---------------------------------------------------------------- header and menu (the site's own, with its live addresses)
 def chrome(l, r):
@@ -78,8 +77,7 @@ css = '\n'.join(re.findall(r'<style>(.*?)</style>', page, re.S)) + '\n' + rd(os.
 css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
 css = css.replace('.cm-toc button', '.cm-toc a')
 css += ('\n.cm-toc a{text-decoration:none;color:inherit}'
-        '\n.doors.off{list-style:none;margin:0;padding:0}.doors.off li{font-family:var(--display);font-stretch:62%;font-weight:800;text-transform:uppercase;line-height:.92;font-size:clamp(30px,3.3vw,58px);padding:3px 0;opacity:.6}'
-        '\n.land .sbtn{margin-top:clamp(22px,3.6vh,36px);align-self:flex-start;text-decoration:none}.cm-end .sbtn{text-decoration:none}'
+        '\n.cm-end .sbtn{text-decoration:none}'
         '\n@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}\n')
 def rules(t):
     """top-level blocks of a stylesheet: (prelude, body)"""
@@ -189,4 +187,39 @@ if len(sys.argv) > 3:   # second pass: the selectors the two pages use, measured
 css = '/* Resources and Collaborative Methods. No other page of the site loads this file. */\n' + css + '\n.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:99;background:#fff;color:var(--ink);padding:10px 14px}\n'
 cssf = f'assets/resources.{h12(css)}.css'; jsf = f'assets/resources.{h12(js)}.js'
 wr(os.path.join(up, cssf), css); wr(os.path.join(up, jsf), js); write(cssf, jsf)
+
+# ---------------------------------------------------------------- the restricted areas: one page, shown only as far as the server allows
+src = rd(os.path.join(draft, 'page.html'))
+i = src.index('function protocol() {'); j = src.index('function issue() {', i); proto = src[i:j]
+proto = sub(proto, "if (!inside('studio')) { location.replace('#resources-studio'); return ''; }", "if (!inside('studio')) { go('studio'); return ''; }", 1, 'protocol gate')
+proto = sub(proto, '<a class="back" href="#resources-studio">', '<a class="back" href="#studio">', 1, 'protocol back')
+STATUS = ("R('00', 'In the system today', '<p>This page sets out the rules. Most of them are carried out by the system; a few are still done by hand.</p>"
+    "<ul><li><b>Done by the system:</b> the Studio sign-in; issuing a code (04) with the invitation, the copy to the issuer and the notice to ' + COORD + ' (05); the 24 hours of a code and of the access it gives; the single automatic replacement of an unused code; the sign-in notice and the pause after five wrong attempts (06); the weekly report (07); download links of 15 minutes and three fetches, and the fingerprint check at every download (07B, 07C); the access register and ending access (08); the 12 months of records.</li>"
+    "<li><b>Done by hand for now:</b> documents are placed on the server by the host, from files the studio has checked; there is no upload screen, no automatic malware scan and no weekly re-scan yet (07B). There is no Roles screen yet: the coordinator and the deputy are named by the principals, and any signed-in member of the studio can end a person’s access (03B, 08). The monthly check of web filters and the mail records (SPF, DKIM, DMARC) are the studio’s and the host’s tasks (07C).</li></ul>') +\n    ")
+proto = sub(proto, "ttl('Access protocol: approvals and access codes') +\n    ", "ttl('Access protocol: approvals and access codes') +\n    " + STATUS, 1, 'protocol status')
+assert 'resources-' not in proto and 'data-off' not in proto, [m.start() for m in re.finditer('resources-', proto)]
+ajs = sub(rd(os.path.join(here, 'access.src.js')), '/*PROTOCOL*/', proto, 1, 'protocol')
+acss = '\n'.join(re.findall(r'<style>(.*?)</style>', src, re.S)); acss = re.sub(r'/\*.*?\*/', '', acss, flags=re.S)
+acss = ('/* Resources, the restricted areas. No other page of the site loads this file. */\n' + acss +
+    '\n.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:99;background:#fff;color:var(--ink);padding:10px 14px}'
+    '\n.regw{overflow-x:auto;border-top:2px solid var(--ink);margin-bottom:10px}.reg{border-collapse:collapse;width:100%;min-width:900px;font-size:14.5px;line-height:1.45}'
+    '\n.reg th{font:500 11px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--concrete);text-align:left;padding:12px 14px 10px 0;border-bottom:1px solid var(--ink)}'
+    '\n.reg td{vertical-align:top;padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}.reg td span{color:var(--concrete)}.reg .box{white-space:nowrap}'
+    '\n.ico .err,.pg>.err{margin:0;font-size:14.5px;line-height:1.5;padding:10px 12px;border:1.5px solid var(--crimson);color:var(--crimson)}.pg .who{margin-bottom:18px}'
+    '\nbutton:disabled{opacity:.55;cursor:default}\n')
+acssf = f'assets/resources-access.{h12(acss)}.css'; ajsf = f'assets/resources-access.{h12(ajs)}.js'
+wr(os.path.join(up, acssf), acss); wr(os.path.join(up, ajsf), ajs)
+AT = 'Resources: private access | Collaborative Architecture'
+wr(os.path.join(up, 'resources', 'access', 'index.html'),
+   '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
+   '<meta name="generator" content="Custom built and designed">\n'
+   f'<title>{AT}</title>\n<meta name="robots" content="noindex, nofollow">\n<meta name="theme-color" content="#A7182C">\n'
+   '<link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">\n'
+   '<link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/instrument-sans-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>\n'
+   f'<link rel="stylesheet" href="/fonts/ca-fonts.css">\n<link rel="stylesheet" href="/{acssf}">\n<script src="/{jsf}" defer></script>\n<script src="/{ajsf}" defer></script>\n</head>\n<body>\n'
+   '<a class="skip" href="#app">Skip to the page</a>\n' + chrome('ink', 'white') +
+   '\n<main id="app" tabindex="-1"><noscript><section class="pg"><h1 class="dsp ttl">Private access</h1><p>This area needs JavaScript. For access, please write to enquiry@collaborativearchitecture.com.</p></section></noscript></main>\n'
+   '<div class="toast" id="toast" role="status" hidden></div>\n</body></html>\n')
+shutil.copyfile(os.path.join(here, 'server', 'resources.php'), os.path.join(up, 'api', 'resources.php')) if os.makedirs(os.path.join(up, 'api'), exist_ok=True) is None else None
+print('access css', acssf, len(acss), '| access js', ajsf, len(ajs))
 print('css', cssf, len(css), '| js', jsf, len(js), '| pages', [len(rd(os.path.join(up, p.strip('/'), 'index.html'))) for p in PAGES])
