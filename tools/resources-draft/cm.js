@@ -91,7 +91,7 @@ function page(tone) {
     '</div></div>');
 
   /* the button goes to the Mumbai studio's contact page on the site; no email addresses on this page */
-  sec('cm-l', 'white,white', 'Designed to perform', 'Design beyond the brief', '<h2 class="dsp cm-h">Design beyond the brief</h2><div class="cm-2" style="align-items:start"><div class="cm-p"><p>By combining client insight, the studio’s research-led approach, global expertise and specialist collaboration, we work to create architecture with its own identity, intelligence and enduring value.</p><p>We design for a long Design Life Cycle, so that our buildings remain useful, efficient and valued as technology and society change. Our association with our collaborators follows the same logic.</p></div>' +
+  sec('cm-l', 'white,white', 'Designed to perform', 'Design beyond the brief', '<h2 class="dsp cm-h">Design beyond <br class="cm-mb">the brief</h2><div class="cm-2" style="align-items:start"><div class="cm-p"><p>By combining client insight, the studio’s research-led approach, global expertise and specialist collaboration, we work to create architecture with its own identity, intelligence and enduring value.</p><p>We design for a long Design Life Cycle, so that our buildings remain useful, efficient and valued as technology and society change. Our association with our collaborators follows the same logic.</p></div>' +
     '<div class="cm-p"><p class="cm-q" style="margin-top:0">Every project holds possibilities that are not always immediately visible. Our role is to discover them, along with our clients and collaborators.</p></div></div>' +
     '<div class="cm-end"><a class="sbtn" href="#home" data-off>Contact the studio</a><a class="back" href="#resources">← Resources</a></div>');
 

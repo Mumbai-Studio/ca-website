@@ -122,7 +122,9 @@
 .cm-fig .ln-pv,.cm-fig .ln-cp{transition:opacity .3s,filter .3s}
 .cm-fig svg.hl-pv .ln-cp,.cm-fig svg.hl-cp .ln-pv{filter:grayscale(1);opacity:.16}
 .cm-fig .lg{cursor:pointer;outline:0}.cm-fig .lg:focus-visible rect:first-child{stroke:var(--ink);stroke-width:2}
+.cm-mb{display:none}
 @media (max-width:860px){
+  .cm-mb{display:inline}
 .cm-cv{grid-template-columns:1fr}.cm-cv .cb{padding-top:34px}
 .cm-2,.cm-eth,.cm-mp{grid-template-columns:1fr}.cm-mp .r{grid-column:1}
 .cm-cov{flex-direction:column}.cm-cov .cd{place-items:center;flex:none}.cm-cov .cd svg{width:min(100%,60vh)}
