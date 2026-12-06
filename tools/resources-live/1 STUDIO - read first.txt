@@ -1,0 +1,26 @@
+Patch 2026-12-06-resources1: read first (for the studio)
+
+Send the zip to the host as usual. It holds no password or key.
+
+What goes live with it
+- Resources (the page with the title "How we build exceptional partnerships that advance design innovation").
+- Collaborative Methods, as reviewed on 6 December: red cover with the turning rings, Collaborative Ethos with the 4 Principles,
+  Mapping with the line diagram and the two pathways, and "Design beyond the brief".
+- "Contact the studio" opens the Contact page, where the Mumbai studio is the one chosen.
+
+What does not go live with it
+- Client Resources, Consultant Resources and Studio Resources. On the Resources page they are listed under "Restricted | By
+  authorization" and are not links. The sign-in is not built yet; the one in the review draft opens with any email and code, so
+  it was left out on purpose. The documents (Capability Statement, engagement frameworks, Project Enquiry Form, Ethical
+  Framework) are not in this package.
+- The "Resources" entry in the menu and on Home, and the entries in the sitemap and the AI-assistant files. These need the
+  live site's own files, which were not available when this package was made. Until that patch, the two pages can be opened
+  and shared by their addresses, and search engines find them once they are linked.
+
+Why this cannot disturb the live site
+- Every file is new. Nothing live is replaced, so no existing page, animation or loading time changes.
+- The two pages do not load the site's scripts, and no other page loads theirs.
+
+After the host has uploaded
+- Open the two addresses on a laptop and a phone.
+- Tell me, and I will prepare the menu, Home, sitemap and AI-file patch once the live files are available.
