@@ -133,7 +133,7 @@ WEB = "https://www.collaborativearchitecture.com"
 Pg = [f'''<section class="page cover">
 <a href="{WEB}" class="lock"><img src="logo.png" alt=""><span class="t">Collaborative<br>Architecture</span></a>
 <div class="mono code">{CODE}<br>Client Resources</div>
-<h1 class="disp">Project<br>Enquiry<br><span>Form</span></h1>
+<h1 class="disp">Project<br><span>Enquiry<br>Form</span></h1>
 <div class="mono sub">Mumbai Studio · Riyadh Studio</div>
 <div class="hr"></div>
 <div class="mono princ"><span>Innovative</span><span>Responsive</span><span>Performative</span><span>Collaborative</span></div>

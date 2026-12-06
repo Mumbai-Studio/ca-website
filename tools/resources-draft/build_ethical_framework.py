@@ -4,7 +4,7 @@ K = sys.argv[1]; B = pathlib.Path('/home/claude/ef')
 src = open(K + '/examples/build_vol2.py').read()
 src = src[:src.index('def body_page')].replace('import vol2_content as V\n', '').replace('B = pathlib.Path(sys.argv[1])\nTPL = pathlib.Path(sys.argv[2]).read_text()\n', '')
 TPL = (B / 'template.html').read_text()
-exec(src.replace('LIMIT = 990','LIMIT = 955'))
+exec(src.replace('LIMIT = 990','LIMIT = 990'))
 CODE = "CA – ETHICS"; WEB = "https://www.collaborativearchitecture.com"
 TITLE = "Ethical Framework for Project Engagement & Collaboration"
 
@@ -47,10 +47,13 @@ tail[-1] = (tail[-1][0].replace('collaborators, and project partners, as relevan
 meta = re.split(r'(?=Applicability:|Approval authority:|Review:)', tail[-1][0])
 kv = '<div class="kv" style="grid-template-columns:200px 1fr">' + ''.join(f'<div class="mono k">{e(r.split(":",1)[0])}</div><div>{e(r.split(":",1)[1].strip())}</div>' for r in meta) + '</div>'
 secs[-1]['blocks'].append('<div class="mono so">Collaborative Architecture · ' + e(tail[0][0]) + '</div><h3 style="margin-top:26px">Document control</h3>' + kv)
+# The document closes with the studio's name (Mujib, 6 December 2026): an ethical commitment from the studio, read by clients and partners, not signed by them.
+secs[-1]['blocks'].append('<div class="endm"><div class="disp nm">Mujib Ahmed + Lalita Tharani</div><div class="mono pl">Principals and Co-founders</div><div class="mono pl">Collaborative Architecture · Mumbai · Riyadh</div></div>')
 EXTRA_CSS += """
 p.close{font-family:"Archivo",sans-serif;font-stretch:62%;font-weight:800;text-transform:uppercase;font-size:30px;line-height:.92;color:var(--crimson);margin:22px 0 26px;max-width:14em}
 .so{color:var(--concrete);margin-top:8px}
 footer.sig.fo{justify-content:flex-end}
+.endm{margin-top:54px;padding-top:18px;border-top:2px solid var(--ink)}.endm .nm{font-size:24px;line-height:1;color:var(--ink)}.endm .pl{color:var(--concrete);margin-top:8px}.endm .pl+.pl{margin-top:3px}
 """
 def body_page(content, right, folio):
     return (f'<section class="page">\n<header class="rh mono">{LOCK}<span class="r">{right}</span></header>\n'
@@ -59,6 +62,13 @@ def field(k, mt=None):
     st = f' style="margin-top:{mt}px"' if mt else ""
     return f'<div class="field"{st}><span class="mono k">{k}</span><span class="v"></span></div>'
 (pages, rep), = asyncio.run(paginate([secs])); print('pages', len(pages), rep)
+# Sections 8 and 9 share a page (Mujib, 5 December 2026): the gap above 9.0 is 22 px in place of 34 px so the page ends above y 1010.
+_k = 0
+for _p in pages:
+    for _i, _b in enumerate(_p):
+        if '<div class="sec next"><div class="mono eb">Section 9.0' in _b:
+            _p[_i] = _b.replace('<div class="sec next"><div class="mono eb">Section 9.0', '<div class="sec next" style="margin-top:22px"><div class="mono eb">Section 9.0'); _k += 1
+assert _k == 1, _k
 P = [f'''<section class="page cover">
 <a href="{WEB}" class="lock"><img src="logo.png" alt=""><span class="t">Collaborative<br>Architecture</span></a>
 <div class="mono code">{CODE}<br>Studio Policy</div>
@@ -73,10 +83,6 @@ P = [f'''<section class="page cover">
 <div class="mono att">Collaborative Architecture</div>
 </section>''']
 for pg in pages: P.append(('body', pg, CODE))
-SIGN = [('Collaborative<br>Architecture', 'Issued by'), ('Client / Consultant /<br>Collaborator', 'Acknowledged by')]
-signers = ''.join(f'<div class="signer"><div><h4>{n}</h4><div class="mono role">{r}</div></div><div>' + field('Name') + field('Title') + field('Date') + field('Signature', 34) + '</div></div>' for n, r in SIGN)
-P.append(('body', ['<div class="sec"><div class="mono eb">Acknowledgement</div><h2 class="disp"><span>Acknowledgement</span></h2></div>'
-                   '<p style="margin-bottom:28px">The undersigned acknowledges having received and read this Ethical Framework.</p>' + signers], CODE))
 P.append(re.search(r'<section class="page last">.*?</section>', TPL, re.S).group(0))
 out = [body_page(x[1], x[2], i + 1) if isinstance(x, tuple) else x for i, x in enumerate(P)]
 (B / 'ef.html').write_text(f'<!DOCTYPE html>\n<html lang="en-US"><head><meta charset="utf-8"><title>{e(TITLE)}</title>\n<link rel="stylesheet" href="ca-document.css"><style>{EXTRA_CSS}</style></head><body>\n' + '\n'.join(out) + '\n</body></html>')
