@@ -29,6 +29,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <style>
 .hdr{position:fixed;left:0;right:0;top:0;z-index:50;height:var(--hdr);padding:0 var(--gut);display:flex;align-items:center;pointer-events:none}
 .hdr>*{pointer-events:auto}
+/* as on the live site: the header slides away on the way down, comes back on the way up, and has its own ground once the page has moved */
+.hdr{transition:transform .35s var(--ease),background-color .25s,height .25s}.hdr.hide{transform:translateY(-100%)}
+.hdr.solid{--hdr:80px}.hdr.solid .brand img{width:60px;height:60px}
+.hdr.solid[data-l="ink"][data-r="ink"]{background:rgba(255,255,255,.96);box-shadow:0 1px 0 var(--line)}
+.hdr.solid[data-l="white"][data-r="white"]{background:var(--crimson)}
+@media(max-width:700px){.hdr.solid .brand img{width:48px;height:48px}}
 .brand{display:flex;align-items:center;gap:16px;text-decoration:none;margin-right:auto;font:600 21px/1.02 var(--body);letter-spacing:-.005em;color:var(--hl,var(--ink))}
 .brand img{width:72px;height:72px;flex:none}
 .menu-btn{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;margin-right:-9px;color:var(--hr,var(--ink))}
@@ -198,7 +204,7 @@ body:has(.ic input:focus) .rv,body:has(.ic input:focus) .scr,body:has(.ic input:
 <main id="app" tabindex="-1"></main>
 
 <div class="scr" id="scr" hidden><ol id="scr-l"></ol></div>
-<div class="rv"><b>Draft R35 · Resources</b><span id="rv-n">For review. The sign-in is a demonstration: any email and code open the area.</span><button type="button" id="rv-s" aria-expanded="false">All screens</button><button type="button" id="rv-r">Sign out of all</button></div>
+<div class="rv"><b>Draft R36 · Resources</b><span id="rv-n">For review. The sign-in is a demonstration: any email and code open the area.</span><button type="button" id="rv-s" aria-expanded="false">All screens</button><button type="button" id="rv-r">Sign out of all</button></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <link rel="stylesheet" href="cm.css">
@@ -390,7 +396,7 @@ var first = true;
 function render() {
   var r = (location.hash || '#home').slice(1); if (!ROUTES[r]) r = 'home';
   var h = ROUTES[r](); if (!h && location.hash.slice(1) !== r) return;
-  app.innerHTML = h; window.scrollTo(0, 0);
+  app.innerHTML = h; window.scrollTo(0, 0); lastY = 0; hdr.classList.remove('solid', 'hide');
   if (window.matchMedia('(max-width:860px)').matches) { var st = app.querySelector('.rs'); var ft = st ? st.firstElementChild : null; var one = ft && ft.classList.contains('cr') ? 'white' : 'ink'; if (st) tone(one, one); }
   document.querySelectorAll('[data-nav]').forEach(function (a) { if (r.indexOf('resources') === 0) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   var t = app.querySelector('.ttl'); if (t) { t.classList.add('pre'); requestAnimationFrame(function () { requestAnimationFrame(function () { t.classList.remove('pre'); }); }); }
@@ -398,6 +404,14 @@ function render() {
   delete S._expired;
 }
 window.addEventListener('hashchange', render);
+var lastY = 0;
+window.addEventListener('scroll', function () {
+  var y = window.scrollY; hdr.classList.toggle('solid', y > 10);
+  if (!$('#menu').hidden) return;
+  hdr.classList.toggle('hide', y > 240 && y > lastY + 4);
+  if (y < lastY - 4 || y < 240) hdr.classList.remove('hide');
+  lastY = y;
+}, { passive: true });
 
 /* ---- actions ---- */
 var toastT; function toast(m) { var t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 5200); }
