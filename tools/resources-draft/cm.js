@@ -22,7 +22,7 @@ function cover(anim) {
 
 /* option A: the line */
 function figA() {
-  var s = '<svg viewBox="0 0 1880 860" role="img" aria-label="One engagement line from enquiry to delivery. For the mapping stage it divides into a private commissions line and a corporate and public line, which share two interchanges and meet again at the evidence-based brief.">';
+  var s = '<svg viewBox="0 0 1880 860" role="img" aria-label="One engagement path from enquiry to delivery. For the mapping stage it divides into a private commissions path and a corporate and public path, which share two interchanges and meet again at the evidence-based brief.">';
   function st(x, y, t, dn, big) {
     return '<circle cx="' + x + '" cy="' + y + '" r="' + (big ? 13 : 9) + '" fill="#fff" stroke="' + I + '" stroke-width="' + (big ? 5 : 4) + '"/>' +
       (t ? '<text class="d" font-size="21" fill="' + I + '" transform="translate(' + (x + (dn ? 0 : 6)) + ' ' + (y + (dn ? 36 : -22)) + ') rotate(' + (dn ? 40 : -40) + ')">' + t + '</text>' : '');
@@ -33,14 +33,14 @@ function figA() {
   s += '<g class="ln-cp"><path d="M690 522H960M690 528v-6M960 528v-6" stroke="' + I + '" stroke-width="1.5"/><text x="825" y="512" text-anchor="middle" font-size="12" letter-spacing="1" fill="' + I + '">ORGANIZATIONAL + BEHAVIORAL MAPPING</text></g>';
   s += '<text class="d" x="622" y="388" font-size="23" fill="' + I + '">Context mapping</text><text class="b" x="622" y="410" font-size="14.5" fill="' + C6 + '">Site · Climate · Culture · Ecology · Economics</text>';
   s += '<text class="d" x="1108" y="442" text-anchor="end" font-size="23" fill="' + I + '">Focused audits</text><text class="b" x="1108" y="464" text-anchor="end" font-size="14.5" fill="' + C6 + '">Space · Materials · Conflicts</text>';
-  s += '<g class="lg ln-pv" data-hl="pv" tabindex="0" role="button" aria-label="Show the private commissions line only"><rect x="48" y="122" width="420" height="72" fill="transparent"/><rect x="60" y="136" width="26" height="26" fill="' + M + '"/><text class="d" x="98" y="158" font-size="26" fill="' + I + '">Private commissions line</text><text class="b" x="98" y="180" font-size="14.5" fill="' + C6 + '">Homes and families</text></g>';
-  s += '<g class="lg ln-cp" data-hl="cp" tabindex="0" role="button" aria-label="Show the corporate and public line only"><rect x="48" y="612" width="470" height="72" fill="transparent"/><rect x="60" y="626" width="26" height="26" fill="' + G + '"/><text class="d" x="98" y="648" font-size="26" fill="' + I + '">Corporate and public line</text><text class="b" x="98" y="670" font-size="14.5" fill="' + C6 + '">Organizations, institutions and communities</text></g>';
+  s += '<g class="lg ln-pv" data-hl="pv" tabindex="0" role="button" aria-label="Show the private commissions path only"><rect x="48" y="122" width="420" height="72" fill="transparent"/><rect x="60" y="136" width="26" height="26" fill="' + M + '"/><text class="d" x="98" y="158" font-size="26" fill="' + I + '">Private commissions path</text><text class="b" x="98" y="180" font-size="14.5" fill="' + C6 + '">Homes and families</text></g>';
+  s += '<g class="lg ln-cp" data-hl="cp" tabindex="0" role="button" aria-label="Show the corporate and public path only"><rect x="48" y="612" width="470" height="72" fill="transparent"/><rect x="60" y="626" width="26" height="26" fill="' + G + '"/><text class="d" x="98" y="648" font-size="26" fill="' + I + '">Corporate and public path</text><text class="b" x="98" y="670" font-size="14.5" fill="' + C6 + '">Organizations, institutions and communities</text></g>';
   s += st(90, 410, 'Enquiry') + st(250, 410, 'First conversation') + st(1320, 410, 'Evidence-based brief', 0, 1) + st(1440, 410, 'Design beyond the brief') + st(1560, 410, 'Co-authored design') + st(1680, 410, 'Delivery');
   s += '<g class="ln-pv">' + st(700, 270, 'Spatial recall mapping') + st(820, 270, 'Spatial affinity') + st(940, 270, 'Material affinity') + st(1040, 270, 'Behavioral mapping') + '</g>';
   s += '<g class="ln-cp">' + st(690, 550, 'People', 1) + st(780, 550, 'Process', 1) + st(870, 550, 'Culture', 1) + st(960, 550, 'Hidden patterns', 1) + st(1050, 550, 'Participatory workshops', 1) + '</g>';
   s += st(600, 270, '', 0, 1) + st(600, 550, '', 0, 1) + st(1130, 270, '', 0, 1) + st(1130, 550, '', 0, 1);
   s += '<text class="d" x="1770" y="476" text-anchor="middle" font-size="18" fill="' + I + '">Design Life Cycle</text>';
-  s += '<text x="60" y="798" font-size="11" letter-spacing="1" fill="' + C6 + '">THE FOUR PRINCIPLES ALONG THE LINE</text>';
+  s += '<text x="60" y="798" font-size="11" letter-spacing="1" fill="' + C6 + '">THE FOUR PRINCIPLES ALONG THE PATH</text>';
   [[60, 1250, E, 'RESPONSIVE', '#fff'], [1250, 1500, G, 'COLLABORATIVE', '#fff'], [1500, 1640, K, 'INNOVATIVE', '#fff'], [1640, 1840, M, 'PERFORMATIVE', I]].forEach(function (z) {
     s += '<rect x="' + z[0] + '" y="808" width="' + (z[1] - z[0] - 3) + '" height="34" fill="' + z[2] + '"/><text x="' + (z[0] + 12) + '" y="830" font-size="12" letter-spacing="1" font-weight="500" fill="' + z[4] + '">' + z[3] + '</text>';
   });
@@ -83,8 +83,9 @@ function page(tone) {
 
   sec('', 'ink,ink', 'Mapping beyond the brief', 'Mapping beyond the brief', '<h2 class="dsp cm-h">Mapping takes the<br>project beyond<br>the brief</h2><div class="cm-mp"><p class="cm-q">The most meaningful design opportunities often lie beyond the parameters of the initial brief.</p>' +
     '<p class="cm-p l">Rather than immediately translating a brief into spaces, forms or aesthetic directions, we map the conditions that influence the project and identify opportunities that may not have been explicitly articulated. This process helps distinguish stated requirements from underlying needs, reveals relationships and tensions, and gives the team a more complete basis for design decisions.</p>' +
-    '<p class="cm-p r">Behavioral mapping, organizational analysis, workshops and focused audits turn these patterns of use into an evidence-based brief. The scope and depth of the mapping are calibrated to the scale, type, stakeholders, location, ambitions and constraints of each commission. The methods may overlap, run in parallel or be revisited as the project develops.</p></div>' +
-    '<figure id="cm-figure">' + fig() + '</figure>' +
+    '</div>' +
+    '<figure id="cm-figure">' + fig() + '<span class="cm-cue" aria-hidden="true"><i>→</i></span></figure>' +
+    '<div class="cm-mp cm-mp2"><p class="cm-p r">Behavioral mapping, organizational analysis, workshops and focused audits turn these patterns of use into an evidence-based brief. The scope and depth of the mapping are calibrated to the scale, type, stakeholders, location, ambitions and constraints of each commission. The methods may overlap, run in parallel or be revisited as the project develops.</p></div>' +
     '<div class="cm-pwb"><span class="mono cm-n cm-pl">Two principal engagement pathways</span><div class="cm-pw">' +
     pathway(M, 'pv', PV, 'Private commissions', 'Understanding the individual. Designing around the life.', 'A personal and often nuanced inquiry into the client’s aspirations, family, lifestyle, rituals, preferences, collections, privacy, comfort and future needs. We interpret both articulated expectations and needs that may emerge through conversation and observation.') +
     pathway(G, 'cp', CP, 'Corporate / public commissions', 'Understanding the ecosystem. Designing for collective experience.', 'A broader investigation of stakeholders, users, governance, institutional objectives, operations, communities, urban context, commercial considerations, infrastructure and the cultural and environmental setting.') +
@@ -154,7 +155,7 @@ if (typeof window !== 'undefined') {
   };
   setInterval(ringTick, 40);
 
-  /* mapping diagram: touch or hover a line's name and the other line goes light grey */
+  /* mapping diagram: touch or hover a path's name and the other path goes light grey */
   var pin = '';
   var hl = function (svg, k) { svg.classList.remove('hl-pv', 'hl-cp'); if (k) svg.classList.add('hl-' + k); };
   document.addEventListener('mouseover', function (ev) { var g = ev.target.closest && ev.target.closest('.cm-fig [data-hl]'); if (g) hl(g.closest('svg'), g.getAttribute('data-hl')); });

@@ -118,6 +118,17 @@
 .cm-cov .cd svg{width:min(100%,70vh);height:auto;overflow:visible}
 .cm-cv .ca{justify-content:center}
 .cm-mp{display:grid;grid-template-columns:1fr 1fr;gap:18px clamp(28px,5vw,90px);margin-top:clamp(24px,5vh,56px);align-items:start}
+.cm-mp2{margin-top:clamp(42px,7.5vh,84px)}  /* the gap below the path diagram, 50% more than the standard gap */
+#cm-figure{position:relative;margin-top:clamp(36px,6vh,66px)}#cm-figure .cm-fig{margin-top:0}  /* the gap above the path diagram, 50% more than before */
+.cm-cue{display:none}
+@media (max-width:860px){
+  /* phones: an arrow at the top right of the path diagram shows it continues to the right; a white arrow, no background, as the picture viewer's arrows on phones: 22px, white, the same shadow, in their 44 x 68 frame */
+  #cm-figure .cm-cue{display:grid;place-items:center;position:absolute;top:0;right:0;width:44px;height:68px;font:400 22px/1 var(--body);color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.55);pointer-events:none;opacity:0;transition:opacity .45s ease}
+  #cm-figure .cm-cue.on{opacity:1}
+  #cm-figure .cm-cue i{display:block;font-style:normal;animation:cmcue 1.2s ease-in-out infinite}
+}
+@keyframes cmcue{0%,100%{transform:translateX(-5px)}50%{transform:translateX(7px)}}
+@media (prefers-reduced-motion:reduce){#cm-figure .cm-cue i{animation:none}}
 .cm-mp .cm-q{grid-column:1;margin:0}.cm-mp .cm-p{margin:0;max-width:none}.cm-mp .l{grid-column:1}.cm-mp .r{grid-column:2}
 .cm-fig .ln-pv,.cm-fig .ln-cp{transition:opacity .3s,filter .3s}
 .cm-fig svg.hl-pv .ln-cp,.cm-fig svg.hl-cp .ln-pv{filter:grayscale(1);opacity:.16}

@@ -92,7 +92,14 @@ if (car) {
   }, 500);
 }
 
-/* mapping diagram: touch or hover a line's name and the other line goes light grey */
+/* path diagram on phones: the arrow at its top right shows there is more to the right, and goes when the diagram is scrolled to its end */
+var fsc = d.querySelector('#cm-figure .cm-fig'), fcue = d.querySelector('#cm-figure .cm-cue');
+if (fsc && fcue) {
+  var fchk = function () { fcue.classList.toggle('on', fsc.scrollWidth - fsc.clientWidth - fsc.scrollLeft > 8); };
+  fsc.addEventListener('scroll', fchk, { passive: true }); window.addEventListener('resize', fchk); window.addEventListener('load', fchk); fchk();
+}
+
+/* mapping diagram: touch or hover a path's name and the other path goes light grey */
 var fig = d.querySelector('.cm-fig svg');
 if (fig) {
   var pin = '';
