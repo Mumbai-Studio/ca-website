@@ -93,6 +93,7 @@ if (fig) {
   fig.addEventListener('keydown', function (ev) { var g = ev.target.closest('[data-hl]'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); pin = pin === g.getAttribute('data-hl') ? '' : g.getAttribute('data-hl'); hl(pin); } });
 }
 
+var yr = d.getElementById('yr'); if (yr) yr.textContent = String(new Date().getFullYear());
 /* pathways: each has three pictures; one is drawn on each visit, never the one shown last time (the home page rule) */
 var SETS = /*SETS*/{}/*END*/;
 Array.prototype.forEach.call(d.querySelectorAll('img[data-pw]'), function (img) {

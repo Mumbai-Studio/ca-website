@@ -1,0 +1,52 @@
+PATCH 2026-12-07-resources5
+Collaborative Architecture website (collaborativearchitecture.com)
+A small patch on top of 2026-12-07-resources4. {N} files to upload, and one line to change in .htaccess.
+
+BEFORE YOU START
+https://collaborativearchitecture.com/version.txt must show 2026-12-07-resources4.
+
+WHAT IT CHANGES
+1. The site's footer is added to the three Resources pages (/resources/, /resources/collaborative-methods/,
+   /resources/access/). It is the same footer as on every other page. The stylesheets and the script of these pages get
+   new file names for it, so the three pages name the new files.
+2. Page speed: a caching rule for the versioned files that the present rule misses (one line in .htaccess, see below).
+3. version.txt.
+
+NOT TOUCHED
+Every other page of the site, the site's own stylesheet and scripts, pictures, the sign-in program (api/resources.php),
+the closed folder _private/ and the settings file in it.
+
+HOW TO UPLOAD
+1. Copy the contents of "upload" into the web root, keeping the folders and overwriting the existing files.
+
+2. Edit ONE line in the .htaccess of the web root. Find this line (it is in the block of Cache-Control rules):
+
+      <FilesMatch "^(site-[0-9]+|data-[a-z0-9-]+|boot|load)\.[0-9a-f]{12}\.(js|css)$">
+
+   and replace it with:
+
+      <FilesMatch "^(site-[0-9]+|data-[a-z0-9-]+|boot|load|sizes|resources|resources-access)\.[0-9a-f]{12}\.(js|css)$">
+
+   Nothing else in .htaccess changes. Why: these files carry a fingerprint in their name, like the others in /assets/,
+   and never change under the same name, but the rule did not list them. They were sent without a caching instruction,
+   so Cloudflare gave them only four hours. With the line changed they are cached for a year like the rest.
+   (If the site runs on nginx instead: add the same three names to the matching "location" rule for /assets/.)
+
+3. Purge the Cloudflare cache (Purge Everything).
+4. Afterwards the files in DELETE.txt may be removed. Leaving them does no harm.
+
+CHECK
+  A. /version.txt shows 2026-12-07-resources5.
+  B. /resources/, /resources/collaborative-methods/ and /resources/access/ end with the site's footer (logo, Mumbai Studio,
+     Riyadh Studio, Subscribe to the Newsletter, The Collaborative Logs, Instagram, LinkedIn, Media Hub, Careers,
+     Privacy policy). No error in the browser console.
+  C. The caching line: in the browser's developer tools (Network), /assets/sizes.4582310dc055.js answers with
+        Cache-Control: public, max-age=31536000, immutable
+     and so do the /assets/resources.*.css and .js files.
+  D. Home and one project page look and move as before.
+
+TO UNDO
+Upload patch 2026-12-07-resources4 again, put the .htaccess line back, and purge Cloudflare.
+
+FILES (size in bytes, SHA-256)
+{FILES}

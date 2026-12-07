@@ -51,6 +51,7 @@ assert 'img/cm/' not in cm and 'href="#' not in cm and 'data-off' not in cm
 # the contents list: plain links, so it works without the script
 cm, n = re.subn(r'<button type="button" data-mj="(cm-\d)">(.*?)</button>', r'<a href="#\1">\2</a>', cm); assert n == 3, n
 
+FOOT = rd(os.path.join(here, 'footer.html')).strip(); FOOTCSS = rd(os.path.join(here, 'footer.css'))
 LAND = ('<section class="rs land" data-tone="ink,white" data-tonem="ink,ink"><div class="pa wh"><p class="mono sub" style="color:var(--crimson)">Resources</p>'
         '<h1 class="dsp ttl"><span class="ln"><span>How we build exceptional partnerships that advance design innovation</span></span></h1>'
         '<div class="intro"><p>This dedicated digital interface brings together Collaborative Architecture’s approach to building meaningful partnerships, fostering interdisciplinary collaboration, and delivering distinctively innovative projects. It provides a structured environment through which our shared processes, knowledge, and resources support the journey from initial engagement to project realization.</p>'
@@ -148,7 +149,7 @@ def head(path, p, cssf, jsf):
             f'<link rel="stylesheet" href="/fonts/ca-fonts.css">\n<link rel="stylesheet" href="/{cssf}">\n<script src="/{jsf}" defer></script>\n'
             '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False, separators=(',', ':')) + '</script>\n</head>')
 def doc(path, p, cssf, jsf):
-    return head(path, p, cssf, jsf) + '\n<body>\n<a class="skip" href="#main">Skip to the page</a>\n' + chrome(*p['tones']) + '\n<main id="main">\n' + p['body'] + '\n</main>\n</body></html>\n'
+    return head(path, p, cssf, jsf) + '\n<body>\n<a class="skip" href="#main">Skip to the page</a>\n' + chrome(*p['tones']) + '\n<main id="main">\n' + p['body'] + '\n</main>\n' + FOOT + '\n</body></html>\n'
 
 # ---------------------------------------------------------------- Markdown copies, for AI assistants (as the site's other pages have)
 class MD(HTMLParser):
@@ -189,6 +190,7 @@ wr(os.path.join(out, 'work', 'probe.json'), json.dumps({s: probe(s) for s in set
 if len(sys.argv) > 3:   # second pass: the selectors the two pages use, measured in the browser
     used = json.load(open(sys.argv[3], encoding='utf-8')); css = prune(css, used)
 css = '/* Resources and Collaborative Methods. No other page of the site loads this file. */\n' + css + '\n.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:99;background:#fff;color:var(--ink);padding:10px 14px}\n'
+css += '\n' + FOOTCSS
 cssf = f'assets/resources.{h12(css)}.css'; jsf = f'assets/resources.{h12(js)}.js'
 wr(os.path.join(up, cssf), css); wr(os.path.join(up, jsf), js); write(cssf, jsf)
 
@@ -203,6 +205,7 @@ acss = ('/* Resources, the restricted areas. No other page of the site loads thi
     '\n.reg td{vertical-align:top;padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}.reg td span{color:var(--concrete)}.reg .box{white-space:nowrap}'
     '\n.ico .err,.pg>.err{margin:0;font-size:14.5px;line-height:1.5;padding:10px 12px;border:1.5px solid var(--crimson);color:var(--crimson)}.pg .who{margin-bottom:18px}'
     '\nbutton:disabled{opacity:.55;cursor:default}\n')
+acss += '\n' + FOOTCSS + '#app{min-height:100vh;min-height:100svh}\n'   # the footer waits below the first screen, so it does not jump when the page fills in
 acssf = f'assets/resources-access.{h12(acss)}.css'; ajsf = f'assets/resources-access.{h12(ajs)}.js'
 wr(os.path.join(up, acssf), acss); wr(os.path.join(up, ajsf), ajs)
 AT = 'Resources: private access | Collaborative Architecture'
@@ -214,7 +217,7 @@ wr(os.path.join(up, 'resources', 'access', 'index.html'),
    '<link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/instrument-sans-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>\n'
    f'<link rel="stylesheet" href="/fonts/ca-fonts.css">\n<link rel="stylesheet" href="/{acssf}">\n<script src="/{jsf}" defer></script>\n<script src="/{ajsf}" defer></script>\n</head>\n<body>\n'
    '<a class="skip" href="#app">Skip to the page</a>\n' + chrome('ink', 'white') +
-   '\n<main id="app" tabindex="-1"><noscript><section class="pg"><h1 class="dsp ttl">Private access</h1><p>This area needs JavaScript. For access, please write to enquiry@collaborativearchitecture.com.</p></section></noscript></main>\n'
+   '\n<main id="app" tabindex="-1"><noscript><section class="pg"><h1 class="dsp ttl">Private access</h1><p>This area needs JavaScript. For access, please write to enquiry@collaborativearchitecture.com.</p></section></noscript></main>\n' + FOOT + '\n'
    '<div class="toast" id="toast" role="status" hidden></div>\n</body></html>\n')
 shutil.copyfile(os.path.join(here, 'server', 'resources.php'), os.path.join(up, 'api', 'resources.php')) if os.makedirs(os.path.join(up, 'api'), exist_ok=True) is None else None
 print('access css', acssf, len(acss), '| access js', ajsf, len(ajs))
