@@ -81,7 +81,8 @@ css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
 css = css.replace('.cm-toc button', '.cm-toc a')
 css += ('\n.cm-toc a{text-decoration:none;color:inherit}'
         '\n.cm-end .sbtn{text-decoration:none}'
-        '\n.cm-ti img{height:auto}'   # the height attribute (kept so the page does not jump while loading) must not fix the picture's height: the tile's own proportion decides
+        '\n.cm-ti img{height:auto}'
+        '\n.cm-sls{touch-action:pan-y pinch-zoom}.cm-car{overscroll-behavior-x:contain}'   # sideways swipes on the four principles change the slide; up and down still scroll   # the height attribute (kept so the page does not jump while loading) must not fix the picture's height: the tile's own proportion decides
         '\n@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}\n')
 def rules(t):
     """top-level blocks of a stylesheet: (prelude, body)"""

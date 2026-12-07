@@ -64,7 +64,7 @@ if (svg) {
   }, 40);
 }
 
-/* the four principles: arrows, a new one every 15 seconds, looped; it waits while the pointer or a finger is on it */
+/* the four principles: arrows, a swipe, a new one every 15 seconds, looped; it waits while the pointer or a finger is on it */
 var car = d.querySelector('.cm-car');
 if (car) {
   var EVERY = 15000, next = Date.now() + EVERY, slides = car.querySelectorAll('.cm-sls > article'), count = car.querySelector('[data-carn]');
@@ -76,6 +76,16 @@ if (car) {
   };
   car.addEventListener('click', function (ev) { var b = ev.target.closest('[data-car]'); if (!b) return; next = Date.now() + EVERY; go(parseInt(b.getAttribute('data-car'), 10)); });
   d.addEventListener('touchstart', function (ev) { car.classList.toggle('big', !!ev.target.closest('.cm-car')); }, { passive: true });
+  /* swipe: a finger or pen moved sideways across the slides, or a sideways two-finger swipe on a touchpad; up and down still scroll the page */
+  var sw = function (dx) { next = Date.now() + EVERY; go(dx < 0 ? 1 : -1); }, sp = null, wx = 0, wl = 0, wt = 0, sls = car.querySelector('.cm-sls');
+  sls.addEventListener('pointerdown', function (ev) { sp = ev.pointerType === 'mouse' || !ev.isPrimary ? null : { x: ev.clientX, y: ev.clientY, id: ev.pointerId }; });
+  sls.addEventListener('pointerup', function (ev) { if (!sp || ev.pointerId !== sp.id) return; var dx = ev.clientX - sp.x, dy = ev.clientY - sp.y; sp = null; if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) sw(dx); });
+  sls.addEventListener('pointercancel', function () { sp = null; });
+  car.addEventListener('wheel', function (ev) {
+    if (Math.abs(ev.deltaX) <= Math.abs(ev.deltaY)) return;
+    ev.preventDefault(); var t = Date.now(); if (t - wl > 250) wx = 0; wl = t; if (t < wt) return;
+    wx += ev.deltaX; if (Math.abs(wx) > 50) { sw(-wx); wx = 0; wt = t + 700; }
+  }, { passive: false });
   window.setInterval(function () {
     if (d.hidden || car.matches(':hover') || car.classList.contains('big') || Date.now() < next) return;
     next = Date.now() + EVERY; go(1);
