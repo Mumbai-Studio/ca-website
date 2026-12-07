@@ -130,6 +130,7 @@
 .cm-cov{flex-direction:column}.cm-cov .cd{place-items:center;flex:none}.cm-cov .cd svg{width:min(100%,60vh)}
 .cm-car{transform-origin:50% 50%}.cm-car:hover,.cm-car.big{transform:scale(1.04)}
 .cm-pw{grid-template-columns:1fr}
+  .cm-pw .cm-ti img{aspect-ratio:390/844}  /* phones: the pathway pictures in the upright crops approved for the website */
 .cm-eg{grid-template-columns:1fr 1fr}
 .cm-tg{grid-template-columns:1fr}.cm-grp>ul{border-top:0;padding-top:0}.cm-grp>h3{padding-bottom:14px}
 .cm-st{grid-template-columns:1fr 1fr}.cm-st article{border-right:0;margin:0;border-bottom:1px solid var(--line)}

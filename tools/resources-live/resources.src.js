@@ -101,6 +101,9 @@ Array.prototype.forEach.call(d.querySelectorAll('img[data-pw]'), function (img) 
   try { last = parseInt(window.localStorage.getItem('ca-cm-' + key), 10); } catch (e) {}
   do { i = Math.floor(Math.random() * set.length); } while (i === last);
   try { window.localStorage.setItem('ca-cm-' + key, String(i)); } catch (e) {}
-  if (img.getAttribute('src') !== set[i][0]) { img.setAttribute('src', set[i][0]); img.setAttribute('alt', set[i][1]); cap = img.parentNode.querySelector('figcaption'); if (cap) cap.textContent = set[i][1]; }
+  if (img.getAttribute('src') !== set[i][0]) {
+    var so = img.parentNode.querySelector('source'); if (so && set[i][2]) so.setAttribute('srcset', set[i][2]);   /* phones: the upright crop approved for the website */
+    img.setAttribute('src', set[i][0]); img.setAttribute('alt', set[i][1]); cap = img.closest('figure'); cap = cap && cap.querySelector('figcaption'); if (cap) cap.textContent = set[i][1];
+  }
 });
 })();

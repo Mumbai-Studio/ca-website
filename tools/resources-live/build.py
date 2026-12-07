@@ -31,6 +31,8 @@ SIZE = {}
 for k in PICS:
     src = os.path.join(draft, 'img', 'cm', k + '.webp'); dst = os.path.join(up, 'img', 'resources', k + '.webp')
     os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copyfile(src, dst); SIZE[k] = Image.open(src).size
+for k in ('pv-cantilevers', 'pv-parallel', 'pv-bay', 'cp-bgrt', 'cp-millerknoll', 'cp-stacked'):   # the upright crops for phones (7 December 2026)
+    shutil.copyfile(os.path.join(draft, 'img', 'cm', k + '-m.webp'), os.path.join(up, 'img', 'resources', k + '-m.webp'))
 pic = lambda k: f'/img/resources/{k}.webp'
 
 # ---------------------------------------------------------------- Collaborative Methods: the page's own markup, from the reviewed draft
@@ -44,7 +46,7 @@ for k in ['innovative', 'responsive', 'performative', 'collaborative']:
 SETS = {'pv': ['pv-cantilevers', 'pv-parallel', 'pv-bay'], 'cp': ['cp-bgrt', 'cp-millerknoll', 'cp-stacked']}
 for key, ks in SETS.items():
     k = ks[0]; w, h = SIZE[k]
-    cm = sub(cm, f'<img src="img/cm/{k}.webp" alt="{PICS[k]}">', f'<img data-pw="{key}" src="{pic(k)}" alt="{PICS[k]}" width="{w}" height="{h}" loading="lazy" decoding="async">', 1, k)
+    cm = sub(cm, f'<img src="img/cm/{k}.webp" alt="{PICS[k]}">', f'<picture><source media="(max-width:860px)" srcset="{pic(k + "-m")}"><img data-pw="{key}" src="{pic(k)}" alt="{PICS[k]}" width="{w}" height="{h}" loading="lazy" decoding="async"></picture>', 1, k)
 assert 'img/cm/' not in cm and 'href="#' not in cm and 'data-off' not in cm
 # the contents list: plain links, so it works without the script
 cm, n = re.subn(r'<button type="button" data-mj="(cm-\d)">(.*?)</button>', r'<a href="#\1">\2</a>', cm); assert n == 3, n
@@ -53,7 +55,7 @@ LAND = ('<section class="rs land" data-tone="ink,white" data-tonem="ink,ink"><di
         '<h1 class="dsp ttl"><span class="ln"><span>How we build exceptional partnerships that advance design innovation</span></span></h1>'
         '<div class="intro"><p>This dedicated digital interface brings together Collaborative Architecture’s approach to building meaningful partnerships, fostering interdisciplinary collaboration, and delivering distinctively innovative projects. It provides a structured environment through which our shared processes, knowledge, and resources support the journey from initial engagement to project realization.</p>'
         '<p>Designed for our clients, consultants, collaborators, and internal teams, the platform provides access to relevant project information, professional resources and working documents. Each access level is tailored to the nature of the engagement and the requirements of the respective partnership.</p>'
-        '<p>Access to this private resource environment is by authorization. To initiate the onboarding process and obtain the appropriate access credentials, please contact the Studio Coordinator.</p></div></div>'
+        '<p>Access to the private resources is by authorization. To initiate the onboarding process and obtain the appropriate access credentials, please contact the Studio Coordinator.</p></div></div>'
         '<div class="pb cr"><span class="mono lab">Public</span><nav class="doors" aria-label="Public"><a href="/resources/collaborative-methods/">Collaborative Methods</a></nav><hr class="rule">'
         '<span class="mono lab">Restricted | Private access</span><nav class="doors" aria-label="Restricted"><a href="/resources/access/#client" rel="nofollow">Client Resources</a><a href="/resources/access/#consultant" rel="nofollow">Consultant Resources</a><a href="/resources/access/#studio" rel="nofollow">Studio Resources</a></nav></div></section>')
 
@@ -78,6 +80,7 @@ css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
 css = css.replace('.cm-toc button', '.cm-toc a')
 css += ('\n.cm-toc a{text-decoration:none;color:inherit}'
         '\n.cm-end .sbtn{text-decoration:none}'
+        '\n.cm-ti img{height:auto}'   # the height attribute (kept so the page does not jump while loading) must not fix the picture's height: the tile's own proportion decides
         '\n@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}\n')
 def rules(t):
     """top-level blocks of a stylesheet: (prelude, body)"""
@@ -111,7 +114,7 @@ def prune(t, used):
     return '\n'.join(o)
 
 # ---------------------------------------------------------------- script
-SETJS = json.dumps({k: [[pic(x), PICS[x]] for x in v] for k, v in SETS.items()}, ensure_ascii=False)
+SETJS = json.dumps({k: [[pic(x), PICS[x], pic(x + '-m')] for x in v] for k, v in SETS.items()}, ensure_ascii=False)
 js = sub(rd(os.path.join(here, 'resources.src.js')), '/*SETS*/{}/*END*/', SETJS, 1, 'sets')
 
 # ---------------------------------------------------------------- pages
