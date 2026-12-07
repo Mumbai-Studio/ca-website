@@ -1,0 +1,56 @@
+PATCH 2026-12-07-resources6
+Collaborative Architecture website (collaborativearchitecture.com)
+On top of 2026-12-07-resources4. It CONTAINS patch resources5: if resources5 was not uploaded, upload only this one;
+if it was, upload this one over it. {N} files to upload, and one line to change in .htaccess (the same line as in resources5).
+
+BEFORE YOU START
+https://collaborativearchitecture.com/version.txt must show 2026-12-07-resources4 or 2026-12-07-resources5.
+
+WHAT IT CHANGES
+1. Footer (from resources5): the site's footer on the three Resources pages (/resources/, /resources/collaborative-methods/,
+   /resources/access/), with their stylesheets and script under new file names.
+2. Page speed, pictures: 28 right-sized copies of the 23 widest pictures on Home are added (img/.../*-w1920.webp and
+   *-w2560.webp). They are made from the pictures that are live now; no existing picture is replaced or removed. The site's
+   size list (assets/sizes.*.js) names them, so on a desktop screen the site's own picker takes the copy that fits the
+   screen and no longer the 3000-pixel original. Phones and high-density screens get what they got before.
+   Because the size list has a new file name, the loader has a new name too, and each of the 86 pages changes in that
+   one name. Nothing else in the pages differs.
+3. Page speed, caching: one line in .htaccess (below), so the versioned files the present rule misses are cached for a year.
+4. version.txt.
+
+NOT TOUCHED
+The site's stylesheet and its other scripts, every existing picture and film, the sign-in program (api/resources.php),
+the closed folder _private/ and the settings file in it, Cloudflare settings.
+
+HOW TO UPLOAD
+1. Copy the contents of "upload" into the web root, keeping the folders and overwriting the existing files.
+
+2. Edit ONE line in the .htaccess of the web root (skip this if it was done for resources5). Find this line, in the block
+   of Cache-Control rules:
+
+      <FilesMatch "^(site-[0-9]+|data-[a-z0-9-]+|boot|load)\.[0-9a-f]{12}\.(js|css)$">
+
+   and replace it with:
+
+      <FilesMatch "^(site-[0-9]+|data-[a-z0-9-]+|boot|load|sizes|resources|resources-access)\.[0-9a-f]{12}\.(js|css)$">
+
+   Nothing else in .htaccess changes. (On nginx: add the same three names to the matching "location" rule for /assets/.)
+
+3. Purge the Cloudflare cache (Purge Everything).
+4. Afterwards the files in DELETE.txt may be removed. Leaving them does no harm.
+
+CHECK
+  A. /version.txt shows 2026-12-07-resources6.
+  B. Home on a desktop screen (window about 1400 to 1900 pixels wide, normal zoom): scroll through the pictures. In the
+     developer tools (Network, filter "img") the large pictures arrive as ...-w1920.webp or ...-w2560.webp, for example
+     /img/souk/p01-w1920.webp, and look as sharp as before. The opening animation, the films and the scrolling are unchanged.
+  C. Home on a phone: as before.
+  D. The three Resources pages end with the site's footer. No error in the browser console.
+  E. /assets/sizes.c5dd58db2f9b.js answers with  Cache-Control: public, max-age=31536000, immutable
+
+TO UNDO
+Upload patch 2026-12-07-resources4 again (the pages, loader and version return; the added pictures may stay, nothing names
+them), put the .htaccess line back, and purge Cloudflare.
+
+FILES (size in bytes, SHA-256)
+{FILES}

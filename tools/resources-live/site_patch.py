@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Put "Resources" into the live site's own files: the menu of every page, Home's "Go to" list, the sitemap and the files for AI assistants.
 Works on the last full package sent to the host (the files that are live) and writes only the files that change.
-Usage: site_patch.py <baseline upload dir> <out dir> <version name>"""
+Usage: site_patch.py <baseline upload dir> <out dir> <version name> [folder of right-sized pictures]"""
 import sys, os, re, hashlib, glob, json
-base, out, VER = sys.argv[1:4]; up = os.path.join(out, 'upload'); O = 'https://collaborativearchitecture.com'; DAY = '2026-12-06'; DAYW = '6 December 2026'
+base, out, VER = sys.argv[1:4]; VAR = sys.argv[4] if len(sys.argv) > 4 else ''; up = os.path.join(out, 'upload'); O = 'https://collaborativearchitecture.com'; DAY = '2026-12-06'; DAYW = '6 December 2026'
 rd = lambda p: open(p, encoding='utf-8', newline='').read()
 def wr(rel, t): p = os.path.join(up, rel); os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'w', encoding='utf-8', newline='').write(t)
 def one(s, a, b, what): assert s.count(a) == 1, (what, s.count(a)); return s.replace(a, b)
@@ -14,7 +14,24 @@ s7 = glob.glob(os.path.join(base, 'assets', 'site-7.*.js')); ld = glob.glob(os.p
 old7, oldl = os.path.basename(s7[0]), os.path.basename(ld[0])
 js = one(rd(s7[0]), '<a href="#news">Studio <i>Now</i></a><a href="#contact">Contact</a></nav>', '<a href="#news">Studio <i>Now</i></a><a href="/resources/" target="_self">Resources</a><a href="#contact">Contact</a></nav>', 'go to in script')
 new7 = 'site-7.' + h12(js) + '.js'; wr('assets/' + new7, js)
-lj = one(rd(ld[0]), '/assets/' + old7, '/assets/' + new7, 'loader'); newl = 'load.' + h12(lj) + '.js'; wr('assets/' + newl, lj)
+lj = one(rd(ld[0]), '/assets/' + old7, '/assets/' + new7, 'loader')
+# 1b. right-sized copies of the widest pictures: each is listed in the site's size list, which the site's own picker reads
+gone = [old7, oldl]
+if VAR:
+    import shutil
+    from PIL import Image
+    sz = glob.glob(os.path.join(base, 'assets', 'sizes.*.js')); assert len(sz) == 1; olds = os.path.basename(sz[0]); t = rd(sz[0]); a0 = t.index('{'); a1 = t.rindex('}') + 1
+    D = json.loads(t[a0:a1]); assert t[:a0] + json.dumps(D, separators=(',', ':'), ensure_ascii=False) + t[a1:] == t, 'size list does not round-trip'
+    added = 0
+    for p in sorted(glob.glob(os.path.join(VAR, 'img', '**', '*-w*.webp'), recursive=True)):
+        rel = os.path.relpath(p, VAR).replace(os.sep, '/'); m = re.match(r'(img/.+)-w(\d+)\.webp$', rel); key = m.group(1) + '.webp'; w = int(m.group(2))
+        W, H = D[key][0], D[key][1]; iw, ih = Image.open(p).size; assert iw == w and abs(ih - H * w / W) <= 1 and w < W, (rel, iw, ih, W, H)
+        assert not os.path.exists(os.path.join(base, rel)), rel
+        if w not in D[key][2]: D[key][2] = sorted(D[key][2] + [w]); added += 1
+        os.makedirs(os.path.dirname(os.path.join(up, rel)), exist_ok=True); shutil.copyfile(p, os.path.join(up, rel))
+    ts = t[:a0] + json.dumps(D, separators=(',', ':'), ensure_ascii=False) + t[a1:]; news = 'sizes.' + h12(ts) + '.js'; wr('assets/' + news, ts)
+    lj = one(lj, '/assets/' + olds, '/assets/' + news, 'loader sizes'); gone.append(olds); print(added, 'right-sized pictures listed |', olds, '->', news)
+newl = 'load.' + h12(lj) + '.js'; wr('assets/' + newl, lj)
 
 # 2. every page: the menu entry (after News, before Contact) and the loader's new name; Home also its "Go to" list as written in the page
 MENU = re.compile(r'(<a href="/news/" data-nav="news"(?: aria-current="page")?>News</a>\n      )(<a href="/contact/" data-nav="contact")'); ADD = '<a href="/resources/" target="_self" data-nav="resources">Resources</a>\n      '
@@ -46,5 +63,5 @@ a = f'\n---\n\n<!-- {O}/contact/ -->'; lf = one(lf, a, add + a, 'llms-full'); wr
 # 4. version, and the two files that are no longer used
 v = rd(os.path.join(base, 'version.txt')).split('\n'); was = v[1].replace('version ', '')
 wr('version.txt', f'Collaborative Architecture website\nversion {VER}\npatch on top of {was} (the Resources section: public pages, private sign-in and documents; "Resources" in the menu and on Home; sitemap and llms files. The files in api/ other than resources.php are not part of it.)\n')
-json.dump({'pages': pages, 'skipped': skipped, 'old': [old7, oldl], 'new': [new7, newl], 'base_version': was}, open(os.path.join(out, 'site-patch.json'), 'w'), indent=1)
+json.dump({'pages': pages, 'skipped': skipped, 'old': gone, 'new': [new7, newl], 'base_version': was}, open(os.path.join(out, 'site-patch.json'), 'w'), indent=1)
 print(len(pages), 'pages; not touched:', skipped, '|', old7, '->', new7, '|', oldl, '->', newl, '| on top of', was)
