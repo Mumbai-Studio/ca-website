@@ -42,6 +42,18 @@ for t, isl, b in body:
     else: add(f'<p>{e(t)}</p>')
 flush_items(); flush_clause()
 assert len(secs) == 10, len(secs)
+# Child labor, forced labor and modern slavery (Mujib, 8 December 2026): clause 4.7 and a question in the 8.0 review list
+assert secs[3]['n'] == '4.0' and secs[7]['n'] == '8.0'
+secs[3]['blocks'].append('<div class="cl"><span class="n">4.7</span><div><p><b>Child Labor, Forced Labor and Modern Slavery</b></p>'
+ '<p>We do not tolerate child labor, forced or compulsory labor, bonded labor, human trafficking, or any other form of modern slavery, within the studio or in any project we undertake.</p>'
+ '<p>We expect our consultants, contractors, suppliers, and other partners to uphold the same standard, including in the sourcing and manufacture of the materials and products we specify, and to comply with the labor and human rights laws that apply where they work.</p>'
+ '<p>Where we become aware of such practices, we raise them with the parties concerned; where they are not remedied, we reconsider or discontinue the engagement in accordance with Clause 4.6.</p></div></div>')
+_q = '<li>Does the project respect human dignity, cultural integrity, and environmental responsibility?</li>'
+_i = [k for k, x in enumerate(secs[7]['blocks']) if _q in x]; assert len(_i) == 1, _i
+secs[7]['blocks'][_i[0]] = secs[7]['blocks'][_i[0]].replace(_q, _q + '<li>Are we satisfied that the project, and those we would work with on it, involve no child labor, forced labor, human trafficking, or other form of modern slavery?</li>')
+# American English throughout (8 December 2026): "towards" is written "toward"
+for _s in secs:
+    _s['title'] = re.sub(r'\b([Tt])owards\b', r'\1oward', _s['title']); _s['blocks'] = [re.sub(r'\b([Tt])owards\b', r'\1oward', x) for x in _s['blocks']]
 assert tail[-1][0].count('collaborators, and project partners, as relevant') == 1
 tail[-1] = (tail[-1][0].replace('collaborators, and project partners, as relevant', 'collaborators, and clients / project partners, as relevant'),) + tail[-1][1:]
 meta = re.split(r'(?=Applicability:|Approval authority:|Review:)', tail[-1][0])
