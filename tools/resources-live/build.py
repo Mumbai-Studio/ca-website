@@ -128,6 +128,11 @@ PAGES = {
      desc='Collaborative Methods: the research-led approach of Collaborative Architecture, its four principles and the mapping that takes a project beyond the brief.',
      h='Collaborative Methods'),
 }
+sys.path.insert(0, here); import ef_page   # the public Ethical Framework page (8 December 2026)
+PAGES['/resources/ethical-framework/'] = dict(body=ef_page.body, tones=('ink', 'ink'), crumbs=[('Resources', '/resources/'), ('Ethical Framework', '/resources/ethical-framework/')],
+     title='Ethical Framework | Collaborative Architecture',
+     desc='The Ethical Framework of Collaborative Architecture: the principles that guide how the studio accepts projects, works with its partners and delivers its work.',
+     h='Ethical Framework')
 SHARE = '/img/share/collaborative-methods.jpg'
 def head(path, p, cssf, jsf):
     url = ORIGIN + path; t, dsc = p['title'], p['desc']
@@ -191,7 +196,7 @@ wr(os.path.join(out, 'work', 'probe.json'), json.dumps({s: probe(s) for s in set
 if len(sys.argv) > 3:   # second pass: the selectors the two pages use, measured in the browser
     used = json.load(open(sys.argv[3], encoding='utf-8')); css = prune(css, used)
 css = '/* Resources and Collaborative Methods. No other page of the site loads this file. */\n' + css + '\n.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:99;background:#fff;color:var(--ink);padding:10px 14px}\n'
-css += '\n' + FOOTCSS
+css += '\n' + FOOTCSS + ef_page.CSS
 cssf = f'assets/resources.{h12(css)}.css'; jsf = f'assets/resources.{h12(js)}.js'
 wr(os.path.join(up, cssf), css); wr(os.path.join(up, jsf), js); write(cssf, jsf)
 

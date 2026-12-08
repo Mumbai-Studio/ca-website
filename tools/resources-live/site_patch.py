@@ -42,21 +42,26 @@ for p in sorted(glob.glob(os.path.join(base, '**', '*.html'), recursive=True)):
     assert len(MENU.findall(t)) == 1, rel
     n = one(MENU.sub(lambda m: m.group(1) + ADD + m.group(2), t), '/assets/' + oldl, '/assets/' + newl, rel + ' loader')
     if rel == 'index.html': n = one(n, '<a href="/news/">Studio <i>Now</i></a><a href="/contact/">Contact</a></nav>', '<a href="/news/">Studio <i>Now</i></a><a href="/resources/" target="_self">Resources</a><a href="/contact/">Contact</a></nav>', 'go to on Home')
-    grow = len(ADD) + (len('<a href="/resources/" target="_self">Resources</a>') if rel == 'index.html' else 0)
+    # the footer (8 December 2026): "Ethical framework" below "Privacy policy", above "Cookie settings"
+    PRIV = '<li><a href="/privacy/">Privacy policy</a></li>'; EFL = '<li><a href="/resources/ethical-framework/" target="_self">Ethical framework</a></li>'
+    if '<footer' in n: n = one(n, PRIV, PRIV + EFL, rel + ' footer')
+    grow = len(ADD) + (len('<a href="/resources/" target="_self">Resources</a>') if rel == 'index.html' else 0) + (len(EFL) if '<footer' in t else 0)
     assert len(n) - len(t) == grow and old7 not in n, (rel, len(n) - len(t)); wr(rel, n); pages.append(rel)
 
 # 3. sitemap, llms.txt, llms-full.txt
 sm = rd(os.path.join(base, 'sitemap.xml')); anchor = f'<url><loc>{O}/contact/</loc>'
 sm = one(sm, anchor, f'<url><loc>{O}/resources/</loc><lastmod>{DAY}</lastmod><priority>0.6</priority></url>\n'
-    f'<url><loc>{O}/resources/collaborative-methods/</loc><lastmod>{DAY}</lastmod><priority>0.7</priority><image:image><image:loc>{O}/img/share/collaborative-methods.jpg</image:loc></image:image></url>\n' + anchor, 'sitemap')
-assert sm.count('<url>') == rd(os.path.join(base, 'sitemap.xml')).count('<url>') + 2; wr('sitemap.xml', sm)
+    f'<url><loc>{O}/resources/collaborative-methods/</loc><lastmod>{DAY}</lastmod><priority>0.7</priority><image:image><image:loc>{O}/img/share/collaborative-methods.jpg</image:loc></image:image></url>\n'
+    f'<url><loc>{O}/resources/ethical-framework/</loc><lastmod>{DAY}</lastmod><priority>0.5</priority></url>\n' + anchor, 'sitemap')
+assert sm.count('<url>') == rd(os.path.join(base, 'sitemap.xml')).count('<url>') + 3; wr('sitemap.xml', sm)
 ll = rd(os.path.join(base, 'llms.txt')); a = '- [Design Snippet](' + O + '/design-snippet/)'
 ll = one(ll, a, f'- [Resources]({O}/resources/): how the studio builds partnerships with clients, consultants and collaborators; the public part is Collaborative Methods, and the client, consultant and studio documents are open by authorization only\n'
-    f'- [Collaborative Methods]({O}/resources/collaborative-methods/): how the studio delivers its projects: the four principles (Innovative, Responsive, Performative, Collaborative), the mapping tools, and the two pathways for private commissions and for corporate and public projects; plain text at {O}/resources/collaborative-methods/index.md\n' + a, 'llms')
+    f'- [Collaborative Methods]({O}/resources/collaborative-methods/): how the studio delivers its projects: the four principles (Innovative, Responsive, Performative, Collaborative), the mapping tools, and the two pathways for private commissions and for corporate and public projects; plain text at {O}/resources/collaborative-methods/index.md\n'
+    f'- [Ethical Framework]({O}/resources/ethical-framework/): the studio policy that guides how Collaborative Architecture accepts projects, works with clients, consultants and collaborators, and delivers its work; plain text at {O}/resources/ethical-framework/index.md\n' + a, 'llms')
 ll = re.sub(r'^Last updated: .*$', 'Last updated: ' + DAYW, ll, count=1, flags=re.M); wr('llms.txt', ll)
 lf = rd(os.path.join(base, 'llms-full.txt')); lf = re.sub(r'^Last updated: .*$', 'Last updated: ' + DAYW, lf, count=1, flags=re.M)
 add = ''
-for u in ('resources/', 'resources/collaborative-methods/'):
+for u in ('resources/', 'resources/collaborative-methods/', 'resources/ethical-framework/'):
     md = rd(os.path.join(up, u, 'index.md')).strip(); add += f'\n---\n\n<!-- {O}/{u} -->\n\n{md}\n'
 a = f'\n---\n\n<!-- {O}/contact/ -->'; lf = one(lf, a, add + a, 'llms-full'); wr('llms-full.txt', lf)
 
