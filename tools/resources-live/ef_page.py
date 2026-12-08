@@ -10,6 +10,8 @@ def block(b):
     m = re.match(r'<div class="cl"><span class="n">([\d.]+)</span><div><p><b>(.*?)</b></p>(.*)</div></div>$', b, re.S)
     if m: return f'<h3 class="ef-cl"><span class="mono">{m.group(1)}</span>{m.group(2)}</h3>{m.group(3)}'
     if b.startswith('<p class="close">'): return b.replace('<p class="close">', '<p class="ef-close dsp">')
+    if re.fullmatch(r'<div class="mono so">[^<]*</div>', b): return '<p class="mono ef-so">' + b[len('<div class="mono so">'):-6] + '</p>'
+    if b.startswith('<p class="disc">'): return b.replace('<p class="disc">', '<p class="ef-disc">')
     if b.startswith('<div class="mono so">'):
         so, rest = re.match(r'<div class="mono so">(.*?)</div><h3[^>]*>Document control</h3>(.*)$', b, re.S).groups()
         rows = re.findall(r'<div class="mono k">(.*?)</div><div>(.*?)</div>', rest)
@@ -47,6 +49,7 @@ CSS = """
 .ef-so{color:var(--concrete)}.ef-dc{margin-top:26px}
 .ef-end{margin-top:46px;padding-top:18px;border-top:2px solid var(--ink)}.pol-b .ef-end p{margin:0}.pol-b .ef-nm{font-size:clamp(22px,2vw,28px);line-height:1;margin-bottom:10px}
 .ef-end .mono{color:var(--concrete)}
+.pol-b .ef-disc{font-size:13px;line-height:1.55;color:var(--concrete);margin-top:22px}
 .ef-back{margin:clamp(30px,4vw,56px) var(--gut) clamp(50px,6vw,90px)}
 @media(max-width:860px){.pol{grid-template-columns:1fr}}
 @media(max-width:700px){.pol-b tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.pol-b th,.pol-b td{display:block;border:0;padding:3px 0}.pol-b td[data-l]:before{content:none}}
