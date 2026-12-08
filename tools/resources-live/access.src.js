@@ -99,7 +99,7 @@ function doc(r) {
   tone('white', 'ink');
   var n = PAGES[d.id] || 0, a = [], i, pt;
   for (i = 1; i <= n; i++) {
-    if (!d.cap && i === 2) continue;   /* universal rule: the quote page is never shown on the web pages; it stays in every downloadable PDF */
+    if (!d.cap && (i === 2 || (d.id === 'ethics' && i === n))) continue;   /* the quote page is not shown on the web pages (the capability statement keeps it); the Ethical Framework also leaves out its red last page, the site's footer closing the page; both stay in the PDFs */
     pt = !d.cap || i === 1;
     a.push('<img' + (pt ? ' class="pt"' : '') + ' src="' + API + '?a=page&amp;g=' + g + '&amp;d=' + d.id + '&amp;p=' + i + '" alt="' + esc(d.t) + ', sheet ' + i + '" loading="' + (i < 3 ? 'eager' : 'lazy') + '" width="' + (d.cap ? (i === 1 ? 761 : 1521) : 910) + '" height="' + (d.cap ? 1076 : 1287) + '">');
   }

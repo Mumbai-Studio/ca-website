@@ -1,0 +1,51 @@
+PATCH 2026-12-08-resources9
+Collaborative Architecture website (collaborativearchitecture.com)
+On top of 2026-12-07-resources8 (live now). {N} public files, and the documents folder of the Resources sign-in ({PN} files).
+
+BEFORE YOU START
+https://collaborativearchitecture.com/version.txt must show 2026-12-07-resources8.
+
+WHAT IT CHANGES
+1. Footer of every page: "Ethical framework" below "Privacy policy" (and above "Cookie settings"). It opens the new page
+   /resources/ethical-framework/. In each page this one footer line is the only change.
+2. New public page /resources/ethical-framework/ (the studio's Ethical Framework as a web page, with the site's header and
+   footer), added to sitemap.xml, llms.txt and llms-full.txt.
+3. Resources sign-in, documents: the Capability Statement (2027 edition) and the final Ethical Framework replace the current
+   ones, as PDF downloads and in the on-screen viewer. The other three documents are unchanged. The viewer script
+   (assets/resources-access.*.js) and the Resources stylesheet have new file names.
+4. version.txt.
+
+NOT TOUCHED
+The site's own stylesheet and scripts, every picture and film, api/resources.php, the sign-in settings and records in
+_private/resources/ (config.php, codes, logs), .htaccess, Cloudflare settings.
+
+HOW TO UPLOAD
+1. Copy the contents of "upload" into the web root, keeping the folders and overwriting the existing files.
+2. Documents of the sign-in: in the site's closed folder, delete the folder  _private/resources/docs/  and put in its place
+   the folder  private/_private/resources/docs/  from this patch (so: <web root>/_private/resources/docs/).
+   Only "docs" is replaced. Do not touch config.php or anything else in _private/resources/.
+   Same owner and rights as before (folders 750, files 640).
+3. Purge the Cloudflare cache (Purge Everything).
+4. Afterwards the files in DELETE.txt may be removed. Leaving them does no harm.
+
+CHECK
+  A. /version.txt shows 2026-12-08-resources9.
+  B. Any page, at the foot: "Ethical framework" under "Privacy policy". Click it: the Ethical Framework page opens and ends
+     with the footer.
+  C. /api/resources.php?a=check still shows "documents_listed":5,"documents_found":5 and "private_folder_writable":true.
+  D. /_private/resources/docs/manifest.json still answers 403 (or 404).
+  E. Signed in to Client Resources: the Capability Statement opens on its 2027 cover and its Download gives
+     Collaborative-Architecture-Capability-Statement-2027.pdf; the Ethical Framework opens and downloads.
+  F. Note from our check of the live site: /assets/sizes.c5dd58db2f9b.js answers with "max-age=14400" (4 hours). If the
+     .htaccess line from patch resources8 is in place, Cloudflare's "Browser Cache TTL" is overriding it: set it to
+     "Respect Existing Headers". No change is needed for this patch to work.
+
+TO UNDO
+Upload patch 2026-12-07-resources8 again for the public files and put back the previous _private/resources/docs/ folder
+(keep a copy of it before step 2), then purge Cloudflare.
+
+PUBLIC FILES (size in bytes, SHA-256)
+{FILES}
+
+DOCUMENTS FOLDER, _private/resources/docs/ (size in bytes, SHA-256)
+{PFILES}
