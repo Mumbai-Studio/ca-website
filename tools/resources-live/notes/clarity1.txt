@@ -1,0 +1,53 @@
+PATCH 2026-12-09-clarity1
+Collaborative Architecture website (collaborativearchitecture.com)
+On top of 2026-12-08-resources9 (live now). {N} public files and one line in .htaccess.
+
+BEFORE YOU START
+https://collaborativearchitecture.com/version.txt must show 2026-12-08-resources9.
+
+WHAT IT CHANGES
+1. Microsoft Clarity (project zqcy1zr68s) is added to the site. Like Google Analytics, it loads only after a visitor clicks
+   "Accept all" in the cookie box, stops when consent is withdrawn, and never loads on the Resources sign-in pages.
+   The Clarity ID is set in site-config.js (line "clarity:"). An empty value switches Clarity off.
+2. Cookie box on every page: "With your permission we also use Google Analytics and Microsoft Clarity to understand how it
+   is used." In each page this sentence and the name of the loader script (assets/load.*.js) are the only changes.
+3. Privacy policy: Microsoft Clarity added to what we collect, the providers and the cookies (_clck, _clsk).
+   "Last updated: December 2026."
+4. The site script and its loader have new file names (assets/site-7.5d8b14954c18.js, assets/load.8b1650709490.js).
+5. .htaccess, Content-Security-Policy: Clarity's addresses are added (step 2 below). Without this edit browsers block
+   Clarity and nothing is recorded.
+6. version.txt.
+
+NOT TOUCHED
+The site's stylesheet, every picture and film, the Resources pages and their scripts, api/, _private/, every other line of
+.htaccess, Cloudflare settings. No password or key is in this patch.
+
+HOW TO UPLOAD
+1. Copy the contents of "upload" into the web root, keeping the folders and overwriting the existing files.
+2. .htaccess in the web root: keep a copy of it first. Find the line that begins with
+      Header always set Content-Security-Policy
+   (line 288 in the copy we hold) and replace that whole line with the single line in the file
+   htaccess-CSP-line.txt in this patch. Change nothing else. The only difference from the current line is that
+   "https://www.clarity.ms https://*.clarity.ms" is added to script-src and "https://*.clarity.ms https://c.bing.com" is
+   added to img-src and to connect-src.
+3. Purge the Cloudflare cache (Purge Everything).
+4. Afterwards the files in DELETE.txt may be removed. Leaving them does no harm.
+
+CHECK
+  A. /version.txt shows 2026-12-09-clarity1.
+  B. Any page in a private window: the cookie box names Google Analytics and Microsoft Clarity.
+  C. The page's response header Content-Security-Policy contains clarity.ms (browser developer tools, Network tab,
+     the page request, Response Headers).
+  D. In a private window, developer tools open on the Network tab: click "Essential only" and reload: no request to
+     clarity.ms. Then Cookie settings, "Accept all": a request to www.clarity.ms/tag/zqcy1zr68s appears, and the Console
+     shows no "Content Security Policy" error.
+  E. /privacy/ lists Microsoft (Clarity) and the cookies _clck and _clsk, and shows "Last updated: December 2026."
+  F. The site works as before (menu, films, project pages, contact form, Resources sign-in).
+  The studio will confirm in the Clarity dashboard that recordings arrive (it can take up to two hours).
+
+TO UNDO
+Put back the copy of .htaccess from step 2, upload patch 2026-12-08-resources9 again for the public files, and purge
+Cloudflare. To switch Clarity off without undoing, set  clarity: ''  in site-config.js and purge Cloudflare.
+
+PUBLIC FILES (size in bytes, SHA-256)
+{FILES}

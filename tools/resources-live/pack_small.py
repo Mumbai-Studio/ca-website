@@ -7,6 +7,10 @@ walk = lambda b: sorted(os.path.relpath(os.path.join(r, f), b).replace(os.sep, '
 N, O = walk(nu), set(walk(ou))
 ch = [f for f in N if f not in O or not filecmp.cmp(os.path.join(nu, f), os.path.join(ou, f), shallow=False)]
 gone = sorted(f for f in O if f not in set(N) and f.startswith('assets/'))
+# keep any old asset still named by a file the site will serve after this patch (new files, or old files not replaced)
+_txt = lambda p: open(p, encoding='utf-8', errors='replace').read() if p.endswith(('.html', '.js', '.css', '.json', '.txt', '.xml')) else ''
+_live = ''.join(_txt(os.path.join(nu, f)) for f in N) + ''.join(_txt(os.path.join(ou, f)) for f in O if f not in set(N) and f not in gone)
+gone = [g for g in gone if os.path.basename(g) not in _live]
 sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()
 for f in ch:
     if f.endswith(('.html', '.js', '.css', '.md', '.txt')):
