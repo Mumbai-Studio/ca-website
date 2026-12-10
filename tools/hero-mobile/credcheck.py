@@ -18,13 +18,13 @@ async def main():
         b = await pw.chromium.launch(executable_path=CHROME)
         for slug in SLUGS:
             for mode, (w, h, m) in {'phone': (390, 844, True), 'desktop': (1440, 900, False)}.items():
-                for tag, root in [('before', 'final-site'), ('after', 'cred-site')]:
+                for tag, root in [('before', os.environ.get('OLDROOT','final-site')), ('after', os.environ.get('NEWROOT','cred-site'))]:
                     res[(slug, mode, tag)] = await shot(b, root, slug, w, h, m, f'credrev/{slug}-{mode}-{tag}.png')
         await b.close()
     filehtml = {}
     import re
     for slug in SLUGS:
-        s = open(f'cred-site/work/{slug}/index.html', encoding='utf-8').read(); blk = s[s.find('<dl class="credits"'):]
+        s = open(os.environ.get('NEWROOT','cred-site') + f'/work/{slug}/index.html', encoding='utf-8').read(); blk = s[s.find('<dl class="credits"'):]
         filehtml[slug] = re.findall(r'<dd>(.*?)</dd>', blk[:blk.find('</dl>')], re.S)
     for slug in SLUGS:
         a, b_ = res[(slug, 'desktop', 'before')], res[(slug, 'desktop', 'after')]

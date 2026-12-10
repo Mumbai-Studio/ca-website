@@ -1,0 +1,69 @@
+PATCH 2026-12-10-combined1
+Collaborative Architecture website (collaborativearchitecture.com)
+On top of 2026-12-08-resources9 (live now). {N} public files and one line in .htaccess.
+This patch replaces the patches sent on 9 and 10 December (2026-12-09-clarity1 and 2026-12-10-hero1): install only this one.
+If clarity1 has been installed already, install this one over it and skip step 2 (the .htaccess line is already in place).
+
+BEFORE YOU START
+https://collaborativearchitecture.com/version.txt must show 2026-12-08-resources9 (or 2026-12-09-clarity1).
+
+WHAT IT CHANGES
+1. Home on phones (screens up to 760 px wide): the caption and its mono line come first, lower on the screen, just above
+   the bottom row (icons, project name, Scroll); the studio paragraph follows on the next picture, in the same place, and
+   leaves two pictures later. Desktop, tablets and phones held sideways are unchanged. This is in the site stylesheet
+   (assets/site-1.*.css) and the site script (assets/site-7.*.js), which have new file names.
+2. Microsoft Clarity (project zqcy1zr68s), from patch clarity1. Like Google Analytics, it loads only after a visitor clicks
+   "Accept all" in the cookie box, stops when consent is withdrawn, and never loads on the Resources sign-in pages.
+   The Clarity ID is set in site-config.js (line "clarity:"). An empty value switches Clarity off.
+3. Cookie box on every page: "With your permission we also use Google Analytics and Microsoft Clarity to understand how it
+   is used." Privacy policy: Microsoft Clarity added to what we collect, the providers and the cookies (_clck, _clsk),
+   "Last updated: December 2026."
+4. Every page names the new stylesheet and loader (assets/site-1.25da9e902542.css, assets/load.4c07ce103aad.js). On Home
+   the studio paragraph is also wrapped in its own tag; its words are unchanged.
+5. .htaccess, Content-Security-Policy: Clarity's addresses are added (step 2 below). Without this edit browsers block
+   Clarity and nothing is recorded. The Home change does not need it.
+6. Project pages on phones: where the Consultants credit at the foot of the page is a run-on list (Cascadia, Iconic
+   Mosque, Sandy Hook Memorial, The Souk, House of Cantilevers), phones show one line per consultant, "Role | Name".
+   Desktop and tablets are unchanged. These five pages carry the new markup; the words are unchanged.
+7. version.txt.
+
+NOT TOUCHED
+Every picture and film, the Resources pages and their scripts, the Design Snippet pages, api/, _private/, every other
+line of .htaccess, Cloudflare settings. No password or key is in this patch.
+
+HOW TO UPLOAD
+1. Copy the contents of "upload" into the web root, keeping the folders and overwriting the existing files.
+2. .htaccess in the web root (skip if patch clarity1 is already installed): keep a copy of it first. Find the line that
+   begins with
+      Header always set Content-Security-Policy
+   (line 288 in the copy we hold) and replace that whole line with the single line in the file htaccess-CSP-line.txt in
+   this patch. Change nothing else. The only difference from the current line is that
+   "https://www.clarity.ms https://*.clarity.ms" is added to script-src and "https://*.clarity.ms https://c.bing.com" is
+   added to img-src and to connect-src.
+3. Purge the Cloudflare cache (Purge Everything).
+4. Afterwards the files in DELETE.txt may be removed. Leaving them does no harm.
+
+CHECK
+  A. /version.txt shows 2026-12-10-combined1.
+  B. Home on a phone (or a desktop browser's phone view, 390 px wide), in a private window: the caption and the mono line
+     come in low, just above the icons, project name and Scroll; on the next picture they fade and the paragraph
+     "Since 2004, Collaborative Architecture..." slides into the same place; two pictures later it fades.
+  C. Home on a desktop screen: exactly as before.
+  C2. /work/cascadia/ on a phone, credits at the foot: "Structure | Web Structures", "Landscape | Element Design Studio" and
+     so on, one per line, ending "Cost consultant | Rider Levett Bucknall". On a desktop screen: the same run-on line as before.
+  D. The cookie box names Google Analytics and Microsoft Clarity. /privacy/ lists Microsoft (Clarity) and the cookies
+     _clck and _clsk, and shows "Last updated: December 2026."
+  E. The page's response header Content-Security-Policy contains clarity.ms (browser developer tools, Network tab, the
+     page request, Response Headers).
+  F. In a private window with developer tools open on the Network tab: click "Essential only" and reload: no request to
+     clarity.ms. Then Cookie settings, "Accept all": a request to www.clarity.ms/tag/zqcy1zr68s appears, and the Console
+     shows no "Content Security Policy" error.
+  G. The site works as before (menu, films, project pages, contact form, Resources sign-in).
+  The studio will confirm in the Clarity dashboard that recordings arrive (it can take up to two hours).
+
+TO UNDO
+Put back the copy of .htaccess from step 2, upload patch 2026-12-08-resources9 again for the public files, and purge
+Cloudflare. To switch Clarity off without undoing, set  clarity: ''  in site-config.js and purge Cloudflare.
+
+PUBLIC FILES (size in bytes, SHA-256)
+{FILES}
