@@ -8,7 +8,7 @@ async def main():
     async with async_playwright() as pw:
         b = await pw.chromium.launch(executable_path=CHROME)
         cx = await b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
-        await cx.add_init_script(INIT.replace('window.__capR', '0.1')); await cx.route('**/*', handler('new'))
+        await cx.add_init_script(INIT.replace('window.__capR', '0.1')); await cx.route('**/*', handler(os.environ.get('NEWROOT','new')))
         p = await cx.new_page(); await p.goto(SITE + '/')
         await p.wait_for_timeout(8000); print('slide 1     ', await p.evaluate(JS))
         await p.wait_for_timeout(7000); print('slide 2     ', await p.evaluate(JS))

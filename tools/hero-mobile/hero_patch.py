@@ -30,16 +30,19 @@ oldc = re.search(r'/assets/(site-1\.[0-9a-f]{12}\.css)', home).group(1)
 lt = rd(os.path.join(base, 'assets', oldl))
 old7 = re.search(r'/assets/(site-7\.[0-9a-f]{12}\.js)', lt).group(1)
 
-# 1. stylesheet: phones only, appended so it follows the rules it refines
+# 1. stylesheet: phones only, appended so it follows the rules it refines.
+# The paragraph's slide-in starts while the caption is fading (HAND after the fade begins), so the text hands over without a
+# blank pause; the paragraph and the mono line are kept on their own layers so their transitions start on the first frame.
+HAND = os.environ.get('HERO_HAND', '.6s')
 css = rd(os.path.join(base, 'assets', oldc))
 assert 'hero-s' not in css and 'hp2' not in css
 PHONE = ('@media(max-width:760px){'
          '.hero .def{position:relative}'
-         '.hero .def .hero-k{margin-bottom:0;transition:opacity 1.2s ease}'
-         '.hero .def .hero-s{position:absolute;left:0;right:0;bottom:0;opacity:0;transform:translate(-40px);pointer-events:none}'
+         '.hero .def .hero-k{margin-bottom:0;transition:opacity 1.2s ease;will-change:opacity}'
+         '.hero .def .hero-s{position:absolute;left:0;right:0;bottom:0;opacity:0;transform:translate(-40px);pointer-events:none;will-change:opacity,transform}'
          '.hero.hp2 h1{opacity:0;pointer-events:none}'
          '.hero.hp2 .def .hero-k{opacity:0}'
-         '.hero.hp2 .def .hero-s{opacity:1;transform:none;transition:opacity 1.2s var(--ease2) 1.2s,transform 1.2s var(--ease2) 1.2s}'
+         '.hero.hp2 .def .hero-s{opacity:1;transform:none;transition:opacity 1.2s var(--ease2) ' + HAND + ',transform 1.2s var(--ease2) ' + HAND + '}'
          '.cap .hero .def .hero-s{position:static;opacity:1;transform:none}}')
 css = css.rstrip('\n') + PHONE + ('\n' if css.endswith('\n') else '')
 newc = 'site-1.' + h12(css) + '.css'; wr('assets/' + newc, css)

@@ -15,7 +15,7 @@ async def main(root, w, h, mobile):
             res.append(await p.evaluate(JS))
         await b.close(); return res
 for w, h, m in [(1440, 900, False), (1920, 1080, False), (768, 1024, True), (844, 390, True)]:
-    a = asyncio.run(main('live', w, h, m)); n = asyncio.run(main('new', w, h, m))
+    a = asyncio.run(main(os.environ.get('OLDROOT','live'), w, h, m)); n = asyncio.run(main(os.environ.get('NEWROOT','new'), w, h, m))
     same = all({k: v for k, v in x.items() if k != 'cls'} == {k: v for k, v in y.items() if k != 'cls'} for x, y in zip(a, n))
     print(f'{w}x{h}', 'SAME' if same else 'DIFF'); 
     if not same: print(json.dumps(a), '\n', json.dumps(n))
