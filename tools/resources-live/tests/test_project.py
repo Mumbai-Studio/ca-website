@@ -122,7 +122,7 @@ async def run(pw):
     ok('public page: index links go through the sign-in', links == ['/resources/access/#doc-sustain', '/resources/access/#doc-sustain-forms', '/resources/access/#doc-supplier', '/resources/access/#doc-supplier-forms'], links)
     await v.goto(B + '/resources/sustainability-framework/'); await v.wait_for_timeout(400)
     links = await v.eval_on_selector_all('.pol-ix a', 'a => a.map(x => x.getAttribute("href"))')
-    ok('Sustainability Framework page: only the Ethical Framework is linked (its public page), its own row marked', links == ['/resources/ethical-framework/'] * 2 and await v.locator('.pol-this').count() == 2, links)
+    ok('Sustainability Framework page: one document index (Related studio documents left out), only the Ethical Framework linked, its own row marked', links == ['/resources/ethical-framework/'] and await v.locator('.pol-this').count() == 1 and 'Related studio documents' not in await v.inner_text('main'), links)
     ok('Sustainability Framework page: Sections 13.0 to 15.0 of the issued statement', all([await v.locator(f'#section-{n}').count() == 1 for n in (13, 14, 15)]))
     await v.goto(B + '/resources/ethical-framework/'); await v.wait_for_timeout(400)
     await v.click('a.gw[href$="#doc-supplier"]'); await v.wait_for_selector('.quads')

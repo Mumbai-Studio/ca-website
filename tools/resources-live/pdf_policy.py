@@ -259,7 +259,14 @@ def public(d, drop=()):
     keep = []
     for sec in d['sections']:
         if any(sec['t'].lower().startswith(x.lower()) or sec['n'] == x for x in drop): continue
-        sec['b'] = [b for b in sec['b'] if b[0] != 'fill']
-        keep.append(sec)
+        bl = [b for b in sec['b'] if b[0] != 'fill']
+        # "Related studio documents" repeats the document index at the start: only the index stays (17 December 2026)
+        out = []; skip = False
+        for b in bl:
+            if b[0] == 'h4' and str(b[1]).strip().lower().startswith('related studio documents'): skip = True; continue
+            if skip and b[0] == 'table': skip = False; continue
+            skip = False; out.append(b)
+        sec['b'] = out
+        if out: keep.append(sec)
     d['sections'] = keep
     return d
