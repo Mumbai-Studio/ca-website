@@ -18,6 +18,7 @@ import pymupdf
 from PIL import Image
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
 import policy_pages as PP
+import forms_extract as FX
 LIVE, SRC, OUT = sys.argv[1:4]
 SRC2 = sys.argv[4] if len(sys.argv) > 4 else SRC          # the issued studio policies (final, 16 December 2026)
 import pdf_policy as PDFP
@@ -47,8 +48,13 @@ DOCS = {
  'ethics':         dict(k='ef',   code='CA – POL – VOL I',   title='Ethical Framework for Project Engagement & Collaboration', name='CA-POL-VOL-I-Ethical-Framework.pdf', areas=['client', 'aor', 'cons'] + P4),
  'dd-revision':    dict(k='ddr',  code='CA – DD – VOL I',    title='Design Revision & Specification Register', name='CA-DD-VOL-I-Design-Revision-and-Specification-Register.pdf', areas=['pclient', 'pcons']),
  'dd-samples-a':   dict(k='ddsa', code='CA – DD – VOL IIIA', title='ID Sample, Prototype, Mock-up Submission (Abridged)', name='CA-DD-VOL-IIIA-ID-Sample-Prototype-Mock-up-Submission-Abridged.pdf', areas=P4),
- 'dd-samples-d':   dict(k='dds',  code='CA – DD – VOL III',  title='ID Sample, Prototype, Mock-up Submission (Detailed)', name='CA-DD-VOL-III-ID-Sample-Prototype-Mock-up-Submission-Detailed.pdf', areas=P4),
+ 'dd-samples-d':   dict(k='dds',  code='CA – DD – VOL III',  title='ID Sample, Prototype, Mock-up Submission (Expanded)', name='CA-DD-VOL-III-ID-Sample-Prototype-Mock-up-Submission-Expanded.pdf', areas=P4),
  'dd-variation':   dict(k='ddv',  code='CA – DD – VOL II',   title='Construction Phase Variation & Specification Control', name='CA-DD-VOL-II-Construction-Phase-Variation-and-Specification-Control.pdf', areas=['pclient', 'pcons', 'pcontr']),
+ # the forms of each design delivery volume, as documents of their own (the volumes keep them too): 16 December 2026, review 11w
+ 'dd-revision-forms':  dict(k='ddr',  forms=1, code='CA – DD – VOL I',    title='Design Revision & Specification Register: Forms', name='CA-DD-VOL-I-Design-Revision-and-Specification-Register-Forms.pdf', areas=['pclient', 'pcons']),
+ 'dd-samples-a-forms': dict(k='ddsa', forms=1, code='CA – DD – VOL IIIA', title='ID Sample, Prototype, Mock-up Submission (Abridged): Forms', name='CA-DD-VOL-IIIA-ID-Sample-Prototype-Mock-up-Submission-Abridged-Forms.pdf', areas=P4),
+ 'dd-samples-d-forms': dict(k='dds',  forms=1, code='CA – DD – VOL III',  title='ID Sample, Prototype, Mock-up Submission (Expanded): Forms', name='CA-DD-VOL-III-ID-Sample-Prototype-Mock-up-Submission-Expanded-Forms.pdf', areas=P4),
+ 'dd-variation-forms': dict(k='ddv',  forms=1, code='CA – DD – VOL II',   title='Construction Phase Variation & Specification Control: Forms', name='CA-DD-VOL-II-Construction-Phase-Variation-and-Specification-Control-Forms.pdf', areas=['pclient', 'pcons', 'pcontr']),
  'sustain':        dict(k='sfs',  code='CA – POL – VOL IIA', title='Sustainability Framework Statement', name='CA-POL-VOL-IIA-Sustainability-Framework-Statement.pdf', areas=P4),
  'supplier':       dict(k='scc',  code='CA – POL – VOL IIIA', title='Supplier Code of Conduct / Responsible Procurement Policy', name='CA-POL-VOL-IIIA-Supplier-Code-of-Conduct-and-Responsible-Procurement-Policy.pdf', areas=P4),
  'sustain-forms':  dict(k='sff',  code='CA – POL – VOL IIB', title='Sustainability Framework: Project Forms', name='CA-POL-VOL-IIB-Sustainability-Framework-Project-Forms.pdf', areas=P4),
@@ -99,14 +105,21 @@ def index_links(doc, own=''):
                 out.append([pno + 1, min(w[0] for w in name) - 2, min(w[1] for w in name) - 2, max(w[2] for w in name) + 2, max(w[3] for w in name) + 2, id, label])
     return out
 
+def keep_links(id, links):
+    """the Sustainability Framework (VOL IIA) links only to the Ethical Framework; its other related documents are named
+    without a link (review 11w, 16 December 2026)"""
+    return [l for l in links if l[5] == 'ethics'] if id == 'sustain' else links
+
 for id, d in DOCS.items():
     o = os.path.join(PV, id); os.makedirs(o)
     src = source(d['k']); pre = os.path.join(work, id + '.pdf'); shutil.copyfile(src, pre)
     links = []
+    if d.get('forms'): d['from'] = FX.extract(src, pre, d['title']); d['letters'] = FX.form_letters(src)
     if d['code'] in VOLID:      # the document index tables: links into the sign-in, in the PDF itself (16 December 2026)
-        dd = pymupdf.open(pre); links = index_links(dd, d['code'])
+        dd = pymupdf.open(pre); links = keep_links(id, index_links(dd, d['code']))
         for l in links:
-            dd[l[0] - 1].insert_link({'kind': pymupdf.LINK_URI, 'from': pymupdf.Rect(l[1:5]), 'uri': f'{ORIGIN}/resources/access/#doc-{l[5]}'})
+            uri = f'{ORIGIN}/resources/ethical-framework/' if l[5] == 'ethics' and id == 'sustain' else f'{ORIGIN}/resources/access/#doc-{l[5]}'
+            dd[l[0] - 1].insert_link({'kind': pymupdf.LINK_URI, 'from': pymupdf.Rect(l[1:5]), 'uri': uri})
         dd.save(pre + '.l.pdf', garbage=3, deflate=True); dd.close(); os.replace(pre + '.l.pdf', pre)
     pdf = os.path.join(o, 'file.pdf')
     r = subprocess.run(['python3', SCRUB, pre, pdf], capture_output=True, text=True)
@@ -118,8 +131,10 @@ for id, d in DOCS.items():
     for bad in (b'/JavaScript', b'/JS ', b'/Launch', b'/EmbeddedFile', b'/RichMedia', b'/XFA', b'/OpenAction', b'/AA '): assert bad not in raw, (id, bad)
     texts = [p.get_text() for p in doc]
     quote = [i + 1 for i, t in enumerate(texts[:3]) if 'OURPROJECTSEVOLVE' in re.sub(r'\s', '', t).upper()]
-    assert 'FOLLOW THE STUDIOS' in texts[-1].upper(), id
-    skip = sorted(set([1, n] + quote))      # web format: no cover, no quote page, no back page (16 December 2026)
+    if d.get('forms'): skip = []             # forms only: every sheet is shown
+    else:
+        assert 'FOLLOW THE STUDIOS' in texts[-1].upper(), id
+        skip = sorted(set([1, n] + quote))      # web format: no cover, no quote page, no back page (16 December 2026)
     for i, p in enumerate(doc):
         if i + 1 in skip: continue
         pm = p.get_pixmap(dpi=110); Image.frombytes('RGB', (pm.width, pm.height), pm.samples).save(os.path.join(o, f'p-{i+1:02d}.jpg'), quality=82, dpi=(110, 110))
@@ -127,11 +142,12 @@ for id, d in DOCS.items():
     # link rectangles on the sheets, in % of the page (the viewer draws them over the picture)
     W, H = doc[0].rect.width, doc[0].rect.height
     lk = {}
-    for l in index_links(doc, d['code']) if d['code'] in VOLID else []:
+    for l in keep_links(id, index_links(doc, d['code'])) if d['code'] in VOLID else []:
         lk.setdefault(str(l[0]), []).append([round(l[1] / W * 100, 2), round(l[2] / H * 100, 2), round((l[3] - l[1]) / W * 100, 2), round((l[4] - l[2]) / H * 100, 2), l[5], l[6]])
     new_man[id] = {'title': d['title'], 'code': d['code'], 'areas': d['areas'], 'pages': n, 'skip': skip, 'file': 'file.pdf', 'name': d['name'], 'type': 'application/pdf', 'size': size,
                    'sha256': hashlib.sha256(open(pdf, 'rb').read()).hexdigest()}
     if lk: new_man[id]['links'] = lk
+    if d.get('forms'): new_man[id]['from'] = d['from']; new_man[id]['forms'] = d['letters']
     print(f"{id:15s} {n:3d} pages, web view leaves out {skip}  {size/1e6:4.1f} MB  fields {sum(len(list(p.widgets())) for p in doc):4d}  links {sum(len(v) for v in lk.values())}  {rep.strip().splitlines()[-1] if rep.strip() else ''}")
 for keep in ('aor', 'consultants'): new_man[keep] = man[keep]
 json.dump(new_man, open(os.path.join(PV, 'manifest.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -176,7 +192,7 @@ def policy_page(base, slug, d, eyebrow, title, desc, crumb):
 EFBASE = pages['resources/ethical-framework/index.html']
 ef_html, ef_md, efd = policy_page(EFBASE, 'ethical-framework', PP.build(os.path.join(SRC, 'ef.docx'), 'ethical-framework'), 'Resources · Studio Policy · CA – POL – VOL I', 'Ethical Framework',
     'The Ethical Framework of Collaborative Architecture: the principles that guide how the studio accepts projects, works with its partners and delivers its work.', 'Ethical Framework')
-sf_html, sf_md, sfd = policy_page(EFBASE, 'sustainability-framework', PDFP.to_blocks(PDFP.build(source('sfs'))), 'Resources · Studio Policy · CA – POL – VOL IIA', 'Sustainability Framework',
+sf_html, sf_md, sfd = policy_page(EFBASE, 'sustainability-framework', PDFP.to_blocks(PDFP.build(source('sfs')), only={'CA – POL – VOL I': '/resources/ethical-framework/'}), 'Resources · Studio Policy · CA – POL – VOL IIA', 'Sustainability Framework',
     'The Sustainability Framework Statement of Collaborative Architecture: the studio’s position, principles and commitments on sustainability, from design longevity and the extended design cycle to vernacular intelligence, craft, and place and people.', 'Sustainability Framework')
 pages['resources/ethical-framework/index.html'] = ef_html; pages['resources/sustainability-framework/index.html'] = sf_html
 put('resources/ethical-framework/index.md', ef_md); put('resources/sustainability-framework/index.md', sf_md)
@@ -210,6 +226,6 @@ lf = lf[:i] + blk('ethical-framework', ef_md) + blk('sustainability-framework', 
 put('llms-full.txt', lf)
 
 # ------------------------------------------------------------------ version
-put('version.txt', f'Collaborative Architecture website\nversion {VERSION}\npatch on top of 2026-12-10-combined1 (Project Resources: Client, Consultant, Contracting Agency and Supplier / Vendor, each with its own access code; the Sustainability Framework page and its footer link; the new Ethical Framework; the header bar on the Ethical Framework page)\n')
+put('version.txt', f'Collaborative Architecture website\nversion {VERSION}\npatch on top of 2026-12-10-combined1 (Project Resources: Client, Consultant, Contracting Agency and Supplier / Vendor, each with its own access code; the Sustainability Framework page and its footer link; the new Ethical Framework; the header bar on the Ethical Framework page; the forms of each design delivery volume as documents of their own; the Sustainability Framework links only to the Ethical Framework)\n')
 json.dump({'css': CSS, 'acss': ACSS, 'ajs': AJS, 'old': [CSS_OLD, ACSS_OLD, AJS_OLD], 'changed': sorted(changed)}, open(os.path.join(OUT, 'build.json'), 'w'), indent=1)
 print(len(changed), 'public files;', CSS, ACSS, AJS)

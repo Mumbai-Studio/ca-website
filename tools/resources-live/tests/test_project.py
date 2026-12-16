@@ -58,10 +58,11 @@ async def run(pw):
     ok('a Project · Client code does not open Client Resources', await q.locator('form[data-si=client] [data-err]:not([hidden])').count() == 1)
     await signin(q, 'project-client', 'pclient', 'pc@client.com', codes['pclient'])
     txt = await q.inner_text('.items') if await q.locator('.items').count() else ''
-    ok('Project · Client: signed in, three groups and nine documents', all(x in txt.upper() for x in ['DESIGN DELIVERY', 'POLICY STATEMENTS', 'FORMS']) and await q.locator('.items li:not(.grp)').count() == 9, txt)
+    heads = await q.eval_on_selector_all('.items li.grp h2', 'a => a.map(x => x.textContent)')
+    ok('Project · Client: four groups (Forms after Design Delivery) and thirteen documents', heads == ['Design Delivery', 'Forms', 'Policy Statements', 'Policy Forms'] and await q.locator('.items li:not(.grp)').count() == 13, (heads, txt))
     await q.screenshot(path=f'{SH}/d-client-list.png', full_page=True)
     st = await q.evaluate("fetch('/api/resources.php?a=state',{credentials:'same-origin'}).then(r=>r.json())")
-    ok('state lists only the documents of the signed-in area', set(st['docs']) == {'dd-revision', 'dd-samples-a', 'dd-samples-d', 'dd-variation', 'ethics', 'sustain', 'supplier', 'sustain-forms', 'supplier-forms'}, list(st['docs']))
+    ok('state lists only the documents of the signed-in area', set(st['docs']) == {'dd-revision', 'dd-samples-a', 'dd-samples-d', 'dd-variation', 'dd-revision-forms', 'dd-samples-a-forms', 'dd-samples-d-forms', 'dd-variation-forms', 'ethics', 'sustain', 'supplier', 'sustain-forms', 'supplier-forms'}, list(st['docs']))
     # a sheet of another area's document is refused
     r = await q.evaluate("fetch('/api/resources.php?a=page&g=client&d=capability&p=1',{credentials:'same-origin'}).then(r=>r.status)")
     ok('a Client Resources sheet is refused to a Project · Client session', r == 401, r)
@@ -73,6 +74,15 @@ async def run(pw):
     await q.wait_for_timeout(800); await q.screenshot(path=f'{SH}/d-doc-variation.png')
     async with q.expect_download() as dl: await q.click('.dbar [data-dl]')
     d = await dl.value; ok('VOL II downloads as its PDF', d.suggested_filename == 'CA-DD-VOL-II-Construction-Phase-Variation-and-Specification-Control.pdf', d.suggested_filename)
+    # the forms of VOL I on their own: every sheet shown, its own download
+    await q.goto(B + '/resources/access/#project-client-dd-revision-forms'); await q.wait_for_selector('.dv img')
+    nums = [int(re.search(r'p=(\d+)', s).group(1)) for s in await q.eval_on_selector_all('.dv img', 'a => a.map(x => x.getAttribute("src"))')]
+    ok('VOL I forms: thirteen sheets, all shown', nums == list(range(1, 14)), nums)
+    async with q.expect_download() as dl: await q.click('.dbar [data-dl]')
+    d = await dl.value; ok('VOL I forms download as their own PDF', d.suggested_filename == 'CA-DD-VOL-I-Design-Revision-and-Specification-Register-Forms.pdf', d.suggested_filename)
+    import pymupdf; fp = await d.path(); fd = pymupdf.open(fp)
+    ok('the forms PDF keeps its fillable fields (996)', sum(len(list(pg.widgets())) for pg in fd) == 996 and len(fd) == 13)
+    await q.wait_for_timeout(500); await q.screenshot(path=f'{SH}/d-doc-forms.png')
     # samples abridged: no quote page in that document, so only cover and back page are left out
     await q.goto(B + '/resources/access/#project-client-dd-samples-a'); await q.wait_for_selector('.dv img')
     nums = [int(re.search(r'p=(\d+)', s).group(1)) for s in await q.eval_on_selector_all('.dv img', 'a => a.map(x => x.getAttribute("src"))')]
@@ -86,8 +96,7 @@ async def run(pw):
     ok('signed in: an index link opens the document in the same area', await q.evaluate('location.hash') == '#project-client-sustain', await q.evaluate('location.hash'))
     await q.wait_for_selector('.dv img'); await q.wait_for_timeout(500); await q.screenshot(path=f'{SH}/d-doc-sustain.png')
     hrefs = await q.eval_on_selector_all('.pgl a', 'a => a.map(x => x.getAttribute("href"))')
-    four = ['#doc-ethics', '#doc-sustain-forms', '#doc-supplier', '#doc-supplier-forms']
-    ok('VOL IIA (final): document index and related documents, eight links through the sign-in', hrefs == four + four, hrefs)
+    ok('VOL IIA: only the Ethical Framework is linked, in both index tables', hrefs == ['#doc-ethics', '#doc-ethics'], hrefs)
     srcs = await q.eval_on_selector_all('.dv img', 'a => a.map(x => x.getAttribute("src"))'); nums = [int(re.search(r'p=(\d+)', s).group(1)) for s in srcs]
     ok('VOL IIA (final, 36 pages): web view shows pages 3 to 35', nums[0] == 3 and nums[-1] == 35 and len(nums) == 33, nums[:2] + nums[-2:])
     await q.goto(B + '/resources/access/#project-client-supplier'); await q.wait_for_selector('.dv img')
@@ -101,9 +110,8 @@ async def run(pw):
     links = await v.eval_on_selector_all('.pol-ix a.gw', 'a => a.map(x => x.getAttribute("href"))')
     ok('public page: index links go through the sign-in', links == ['/resources/access/#doc-sustain', '/resources/access/#doc-sustain-forms', '/resources/access/#doc-supplier', '/resources/access/#doc-supplier-forms'], links)
     await v.goto(B + '/resources/sustainability-framework/'); await v.wait_for_timeout(400)
-    links = await v.eval_on_selector_all('.pol-ix a.gw', 'a => a.map(x => x.getAttribute("href").split("#")[1])')
-    four = ['doc-ethics', 'doc-sustain-forms', 'doc-supplier', 'doc-supplier-forms']
-    ok('Sustainability Framework page: both index tables link through the sign-in, its own row marked', links == four + four and await v.locator('.pol-this').count() == 2, links)
+    links = await v.eval_on_selector_all('.pol-ix a', 'a => a.map(x => x.getAttribute("href"))')
+    ok('Sustainability Framework page: only the Ethical Framework is linked (its public page), its own row marked', links == ['/resources/ethical-framework/'] * 2 and await v.locator('.pol-this').count() == 2, links)
     ok('Sustainability Framework page: Sections 13.0 to 15.0 of the issued statement', all([await v.locator(f'#section-{n}').count() == 1 for n in (13, 14, 15)]))
     await v.goto(B + '/resources/ethical-framework/'); await v.wait_for_timeout(400)
     await v.click('a.gw[href$="#doc-supplier"]'); await v.wait_for_selector('.quads')
@@ -114,7 +122,7 @@ async def run(pw):
     ok('after signing in, the document asked for opens', await v.evaluate('location.hash') == '#project-supplier-supplier', await v.evaluate('location.hash'))
     txt = await v.inner_text('.items') if await v.locator('.items').count() else ''
     await v.goto(B + '/resources/access/#project-supplier'); await v.wait_for_selector('.items')
-    ok('Supplier / Vendor: two design delivery volumes (no VOL I, no VOL II)', await v.locator('.items li:not(.grp)').count() == 7 and 'Design Revision' not in await v.inner_text('.items') and 'Construction Phase' not in await v.inner_text('.items'))
+    ok('Supplier / Vendor: two design delivery volumes and their forms (no VOL I, no VOL II)', await v.locator('.items li:not(.grp)').count() == 9 and 'Design Revision' not in await v.inner_text('.items') and 'Construction Phase' not in await v.inner_text('.items'))
     await v.screenshot(path=f'{SH}/d-supplier-list.png', full_page=True)
     ok('no script errors (the 401s are the wrong-code attempts above)', not [e for e in errs if 'favicon' not in e and '401' not in e], errs[:5])
     await b.close()

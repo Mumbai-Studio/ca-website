@@ -54,8 +54,12 @@ var PR = 'Project Resources', PARENT = { consultant: 'Consultant Resources', pro
 var PDOC = {
   rev: { id: 'dd-revision', t: 'Design Revision & Specification Register', sub: 'CA – DD – VOL I' },
   sa: { id: 'dd-samples-a', t: 'ID Sample, Prototype, Mock-up Submission (Abridged)', sub: 'CA – DD – VOL IIIA' },
-  sd: { id: 'dd-samples-d', t: 'ID Sample, Prototype, Mock-up Submission (Detailed)', sub: 'CA – DD – VOL III' },
+  sd: { id: 'dd-samples-d', t: 'ID Sample, Prototype, Mock-up Submission (Expanded)', sub: 'CA – DD – VOL III' },
   vr: { id: 'dd-variation', t: 'Construction Phase Variation & Specification Control', sub: 'CA – DD – VOL II' },
+  revf: { id: 'dd-revision-forms', t: 'Design Revision & Specification Register: Forms', sub: 'CA – DD – VOL I · Forms A–H' },
+  saf: { id: 'dd-samples-a-forms', t: 'ID Sample, Prototype, Mock-up Submission (Abridged): Forms', sub: 'CA – DD – VOL IIIA · Forms 01–05' },
+  sdf: { id: 'dd-samples-d-forms', t: 'ID Sample, Prototype, Mock-up Submission (Expanded): Forms', sub: 'CA – DD – VOL III · Forms 01–07' },
+  vrf: { id: 'dd-variation-forms', t: 'Construction Phase Variation & Specification Control: Forms', sub: 'CA – DD – VOL II · Forms A–J' },
   ef: { id: 'ethics', t: EF, sub: 'CA – POL – VOL I' },
   sfs: { id: 'sustain', t: 'Sustainability Framework Statement', sub: 'CA – POL – VOL IIA' },
   scc: { id: 'supplier', t: 'Supplier Code of Conduct / Responsible Procurement Policy', sub: 'CA – POL – VOL IIIA' },
@@ -66,7 +70,8 @@ var PROJ = { pclient: ['Client', 'project-client', ['rev', 'sa', 'sd', 'vr']], p
   pcontr: ['Contracting Agency', 'project-contracting-agency', ['sa', 'sd', 'vr']], psupp: ['Supplier / Vendor', 'project-supplier', ['sa', 'sd']] };
 Object.keys(PROJ).forEach(function (g) {
   var p = PROJ[g], items = [];
-  [['Design Delivery', p[2]], ['Policy Statements', ['ef', 'sfs', 'scc']], ['Forms', ['sff', 'rpf']]].forEach(function (grp) {
+  /* Forms: the forms of the design delivery volumes above, on their own (review 11w, 16 December 2026) */
+  [['Design Delivery', p[2]], ['Forms', p[2].map(function (k) { return k + 'f'; })], ['Policy Statements', ['ef', 'sfs', 'scc']], ['Policy Forms', ['sff', 'rpf']]].forEach(function (grp) {
     items.push({ h: grp[0] });
     grp[1].forEach(function (k) { var d = PDOC[k], r = p[1] + '-' + d.id; items.push({ t: d.t, view: r, dl: d.id }); DOCS[r] = { g: g, id: d.id, t: d.t, sub: d.sub }; });
   });

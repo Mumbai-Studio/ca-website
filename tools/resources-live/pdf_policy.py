@@ -193,8 +193,9 @@ def proper(t):
 def has_bullet_any(b):
     return any(abs((r.y0 + r.y1) / 2 - (b['y'] + b['y1']) / 2) < 6 and r.x1 < b['x'] + 1 for sq in _bul.values() for r in sq)
 
-def to_blocks(d):
-    """tables and quotes into the HTML blocks policy_pages.render() draws"""
+def to_blocks(d, only=None):
+    """tables and quotes into the HTML blocks policy_pages.render() draws. only: when given, the volumes that are linked in the
+    document index tables, each to its public page; the others are named without a link"""
     for s in d['sections']:
         nb = []
         for b in s['b']:
@@ -213,9 +214,16 @@ def to_blocks(d):
                             vol = r[0]; name = r[1] if len(r) > 1 else ''; rest = r[2:]
                         this = 'THIS DOCUMENT' in name.upper() or vol == d.get('code')
                         name = re.sub(r'\s*THIS DOCUMENT\s*', ' ', name, flags=re.I).strip()
-                        doc = (html.escape(name) + ' <span class="mono pol-this">This document</span>') if this else PP.gate_link(vol, html.escape(name))
+                        if this: doc = html.escape(name) + ' <span class="mono pol-this">This document</span>'
+                        elif only is None: doc = PP.gate_link(vol, html.escape(name))
+                        elif vol in only: doc = f'<a href="{only[vol]}" class="gw">{html.escape(name)}</a>'
+                        else: doc = html.escape(name)
                         h += f'<tr><td class="mono">{html.escape(vol)}</td><td>{doc}</td>' + ''.join(f'<td>{html.escape(x)}</td>' for x in rest) + '</tr>'
-                        md += '| ' + ' | '.join([vol, name + (' (this document)' if this else f' ([restricted, by passkey](https://collaborativearchitecture.com{PP.GATE}{PP.VOL.get(vol, "")}))')] + rest) + ' |\n'
+                        if this: mdn = name + ' (this document)'
+                        elif only is None: mdn = name + f' ([restricted, by passkey](https://collaborativearchitecture.com{PP.GATE}{PP.VOL.get(vol, "")}))'
+                        elif vol in only: mdn = f'[{name}](https://collaborativearchitecture.com{only[vol]})'
+                        else: mdn = name
+                        md += '| ' + ' | '.join([vol, mdn] + rest) + ' |\n'
                     nb.append(('table', h + '</tbody></table>', md)); continue
                 h = '<table><thead><tr>' + ''.join(f'<th scope="col">{html.escape(x)}</th>' for x in cap) + '</tr></thead><tbody>'
                 md = '| ' + ' | '.join(cap) + ' |\n|' + '---|' * len(cap) + '\n'
