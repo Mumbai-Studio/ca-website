@@ -106,7 +106,9 @@ function res_open(string $area, string $email, int $exp, string $cid = ''): void
     });
     res_set_cookie($tok, time() + 86400);
 }
-function res_hours(string $g): int { return isset(RES_INNER[$g]) ? RES_INNER_DAYS * 24 : RES_CODE_HOURS; }
+const RES_PROJECT = ['pclient', 'pcons', 'pcontr', 'psupp'];   // Project Resources: its access codes, like its second keys, are valid for 7 days (17 December 2026)
+function res_hours(string $g): int { return isset(RES_INNER[$g]) || in_array($g, RES_PROJECT, true) ? RES_INNER_DAYS * 24 : RES_CODE_HOURS; }
+function res_span(string $g): string { return res_hours($g) === 24 ? '24 hours' : (res_hours($g) / 24) . ' days'; }
 function res_need(string $area): array {
     $s = res_session(); if (!isset($s[$area])) ca_json(401, ['ok' => false, 'error' => 'Please sign in.', 'signin' => $area]);
     return $s[$area];
@@ -162,11 +164,11 @@ function res_issue(array $p, string $by, string $auto = ''): array {
             "The key is for your use only. Please do not forward this email.\n\nCollaborative Architecture\n";
         $subject = 'Your second key for Collaborative Architecture Resources (valid 7 days)';
     } else {
-    $subject = 'Your access to Collaborative Architecture Resources (valid 24 hours)';
+    $subject = 'Your access to Collaborative Architecture Resources (valid ' . res_span($rec['g']) . ')';
     $invite = "Dear " . $rec['n'] . ",\n\n" . ($auto !== '' ? "Your earlier access code expired before it was used. Here is a new one.\n\n" : '') .
         "You have been given access to " . $area . " on collaborativearchitecture.com.\n\n" .
         "Sign in: " . $cfg['site'] . "/resources/access/#" . RES_HASH[$rec['g']] . "\nEmail: " . $rec['e'] . "\nAccess code: " . $code . "\n\n" .
-        "This code is valid for 24 hours, until " . $until . ". After that time it will no longer work. To sign in again, choose \"Request a new authorization\" on the sign-in page or write to " . $cfg['notify'] . ". A new code is sent once the studio has authorized it.\n\n" .
+        "This code is valid for " . res_span($rec['g']) . ", until " . $until . ". After that time it will no longer work. To sign in again, choose \"Request a new authorization\" on the sign-in page or write to " . $cfg['notify'] . ". A new code is sent once the studio has authorized it.\n\n" .
         "The code is for your use only. Please do not forward this email.\n\nCollaborative Architecture\n";
     }
     $sent = ca_mail([$rec['e']], $subject, $invite, $cfg['notify'], [$by]);

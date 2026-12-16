@@ -20,10 +20,10 @@ GATE = '/resources/access/#doc-'
 US_WORDS = [(r'\b([Tt])owards\b', r'\1oward'), (r'\b([Nn])eighbourhood', r'\1eighborhood'), (r'\b([Nn])eighbour', r'\1eighbor'),
             (r'\b([Ff])avour', r'\1avor'), (r'\b([Bb])ehaviour', r'\1ehavior'), (r'\b([Cc])olour', r'\1olor'), (r'\b([Ll])abour', r'\1abor'),
             (r'\b([Pp])rogramme', r'\1rogram'), (r'\bmetres?\b', lambda m: m.group(0).replace('metre', 'meter')),
-            (r'\b([Cc])entre', r'\1enter'), (r'\b([Oo])rganis', r'\1rganiz'), (r'\b([Rr])ecognis', r'\1ecogniz'), (r'\b([Cc])atalogue', r'\1atalog'),
+            (r'\b([Cc])entred\b', r'\1entered'), (r'\b([Cc])entre', r'\1enter'), (r'\b([Oo])rganis', r'\1rganiz'), (r'\b([Rr])ecognis', r'\1ecogniz'), (r'\b([Cc])atalogue', r'\1atalog'),
             (r'\b([Mm])odell', r'\1odel'), (r'\b([Tt])onnes?\b', lambda m: m.group(0)), (r'\b([Ll])icence\b', r'\1icense'), (r'\b([Dd])efence', r'\1efense'),
             (r'\b([Pp])ractis(e|es|ed|ing)\b', r'\1ractic\2'), (r'\b([Cc])hannell(ed|ing)\b', r'\1hannel\2')]
-KEEP = ['Al Fahidi Historical Neighbourhood', 'Environment Programme', 'UN Environment Programme', 'Development Programme']
+KEEP = ['Al Fahidi Historical Neighbourhood', 'Environment Programme', 'UN Environment Programme', 'Development Programme', 'Labour Codes', 'Regulating Labour Relations']
 CHANGED = []
 def us(t):
     keep = {}

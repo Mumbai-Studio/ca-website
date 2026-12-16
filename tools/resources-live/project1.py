@@ -25,7 +25,7 @@ import pdf_policy as PDFP
 def source(k):
     f = os.path.join(SRC2, k + '-src.pdf')
     return f if k in ('sfs', 'sff', 'scc', 'rpf') and os.path.isfile(f) else os.path.join(SRC, k + '-src.pdf')
-VERSION = os.environ.get('VERSION', '2026-12-16-project1'); TODAY = '2026-12-16'
+VERSION = os.environ.get('VERSION', '2026-12-17-project2'); TODAY = '2026-12-17'
 ORIGIN = 'https://collaborativearchitecture.com'
 rd = lambda p: open(p, encoding='utf-8').read()
 def wr(p, t):
@@ -158,7 +158,14 @@ def asset(old, extra, kind):
     t = rd(os.path.join(L, 'assets', old)) + extra
     name = f'{kind}.{h12(t)}.' + old.rsplit('.', 1)[1]; put('assets/' + name, t); return name
 CSS_OLD, ACSS_OLD, AJS_OLD = 'resources.c06bb745a762.css', 'resources-access.bcde71ade1e5.css', 'resources-access.50de9167aea6.js'
-CSS = asset(CSS_OLD, PP.CSS, 'resources')
+PUBCSS = '''
+/* Resources page: the public documents under Collaborative Methods (17 December 2026) */
+.doors.pubs{gap:4px}
+.doors.pubs>:first-child{margin-bottom:8px}
+.doors.pubs>:not(:first-child){font-size:clamp(20px,1.75vw,30px);line-height:1;padding:3px 0;width:auto;max-width:100%}
+.doors.pubs .tbs-d{font-family:var(--display);font-stretch:62%;font-weight:800;text-transform:uppercase;opacity:.55}
+'''
+CSS = asset(CSS_OLD, PP.CSS + PUBCSS, 'resources')
 ACSS = asset(ACSS_OLD, rd(os.path.join(here, 'project1.css')), 'resources-access')
 js = rd(os.path.join(here, 'access.src.js')); AJS = f'resources-access.{h12(js)}.js'; put('assets/' + AJS, js)
 put('api/resources.php', rd(os.path.join(here, 'server', 'resources.php')))
@@ -192,14 +199,25 @@ def policy_page(base, slug, d, eyebrow, title, desc, crumb):
 EFBASE = pages['resources/ethical-framework/index.html']
 ef_html, ef_md, efd = policy_page(EFBASE, 'ethical-framework', PP.build(os.path.join(SRC, 'ef.docx'), 'ethical-framework'), 'Resources · Studio Policy · CA – POL – VOL I', 'Ethical Framework',
     'The Ethical Framework of Collaborative Architecture: the principles that guide how the studio accepts projects, works with its partners and delivers its work.', 'Ethical Framework')
-sf_html, sf_md, sfd = policy_page(EFBASE, 'sustainability-framework', PDFP.to_blocks(PDFP.build(source('sfs')), only={'CA – POL – VOL I': '/resources/ethical-framework/'}), 'Resources · Studio Policy · CA – POL – VOL IIA', 'Sustainability Framework',
+sf_html, sf_md, sfd = policy_page(EFBASE, 'sustainability-framework', PDFP.public(PDFP.to_blocks(PDFP.build(source('sfs')), only={'CA – POL – VOL I': '/resources/ethical-framework/'})), 'Resources · Studio Policy · CA – POL – VOL IIA', 'Sustainability Framework',
     'The Sustainability Framework Statement of Collaborative Architecture: the studio’s position, principles and commitments on sustainability, from design longevity and the extended design cycle to vernacular intelligence, craft, and place and people.', 'Sustainability Framework')
-pages['resources/ethical-framework/index.html'] = ef_html; pages['resources/sustainability-framework/index.html'] = sf_html
-put('resources/ethical-framework/index.md', ef_md); put('resources/sustainability-framework/index.md', sf_md)
-print('US spelling on the pages:', efd['changed'], sfd['changed'])
+# the Supplier Code of Conduct as a public page (17 December 2026): without its forms (17.0 fields, Annexure A2 schedule, sign-off);
+# its index links only to the public pages (Ethical Framework, Sustainability Framework)
+scd = PDFP.public(PDFP.to_blocks(PDFP.build(source('scc')), only={'CA – POL – VOL I': '/resources/ethical-framework/', 'CA – POL – VOL IIA': '/resources/sustainability-framework/'}),
+                  drop=('A2', 'Acknowledgement'))
+scd['title'] = 'Supplier Code of Conduct and Responsible Procurement Policy'
+sc_html, sc_md, scd = policy_page(EFBASE, 'supplier-code-of-conduct', scd, 'Resources · Studio Policy · CA – POL – VOL IIIA', 'Supplier Code of Conduct and Responsible Procurement Policy',
+    'The Supplier Code of Conduct and Responsible Procurement Policy of Collaborative Architecture: what the studio expects of its suppliers, contractors and vendors on integrity, human rights, labor, safety, environment, materials and quality, and how concerns are raised and remedied.', 'Supplier Code of Conduct')
+pages['resources/ethical-framework/index.html'] = ef_html; pages['resources/sustainability-framework/index.html'] = sf_html; pages['resources/supplier-code-of-conduct/index.html'] = sc_html
+put('resources/ethical-framework/index.md', ef_md); put('resources/sustainability-framework/index.md', sf_md); put('resources/supplier-code-of-conduct/index.md', sc_md)
+print('US spelling on the pages:', efd['changed'], sfd['changed'], scd['changed'])
 
 # ------------------------------------------------------------------ Resources page: Project Resources between Consultant and Studio Resources
 R = 'resources/index.html'
+# public documents under Collaborative Methods (17 December 2026); Mapping Preview: title only until its document comes
+pages[R] = sub(pages[R], '<nav class="doors" aria-label="Public"><a href="/resources/collaborative-methods/">Collaborative Methods</a></nav>',
+               '<nav class="doors pubs" aria-label="Public"><a href="/resources/collaborative-methods/">Collaborative Methods</a><span class="tbs-d">Mapping Preview</span>'
+               '<a href="/resources/sustainability-framework/">Sustainability Framework</a><a href="/resources/supplier-code-of-conduct/">Supplier Code of Conduct and Responsible Procurement Policy</a></nav>', 1, R)
 pages[R] = sub(pages[R], '<a href="/resources/access/#consultant" rel="nofollow">Consultant Resources</a>',
                '<a href="/resources/access/#consultant" rel="nofollow">Consultant Resources</a><a href="/resources/access/#project" rel="nofollow">Project Resources</a>', 1, R)
 # every Resources page names the new stylesheet; the sign-in page the new stylesheet and script
@@ -211,18 +229,18 @@ for rel, t in pages.items(): put(rel, t)
 # ------------------------------------------------------------------ search engines and AI assistants
 sm = rd(os.path.join(L, 'sitemap.xml'))
 efu = f'<url><loc>{ORIGIN}/resources/ethical-framework/</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>'
-sm = sub(sm, efu, efu.replace('2026-12-06', TODAY) + efu.replace('ethical-framework', 'sustainability-framework').replace('2026-12-06', TODAY), 1, 'sitemap')
+sm = sub(sm, efu, efu.replace('2026-12-06', TODAY) + efu.replace('ethical-framework', 'sustainability-framework').replace('2026-12-06', TODAY) + efu.replace('ethical-framework', 'supplier-code-of-conduct').replace('2026-12-06', TODAY), 1, 'sitemap')
 put('sitemap.xml', sm)
 lt = rd(os.path.join(L, 'llms.txt'))
 a = 'the client, consultant and studio documents are open by authorization only'
 lt = sub(lt, a, 'the client, consultant, project and studio documents are open by authorization only', 1, 'llms resources')
 efl = [l for l in lt.split('\n') if l.startswith('- [Ethical Framework]')][0]
-lt = sub(lt, efl, efl + '\n- [Sustainability Framework](https://collaborativearchitecture.com/resources/sustainability-framework/): the studio policy on sustainability: design longevity, the extended design cycle, integrity over appearance, climate and resources, vernacular intelligence, craft and livelihoods, and place and people; plain text at https://collaborativearchitecture.com/resources/sustainability-framework/index.md', 1, 'llms ef')
+lt = sub(lt, efl, efl + '\n- [Supplier Code of Conduct and Responsible Procurement Policy](https://collaborativearchitecture.com/resources/supplier-code-of-conduct/): what the studio expects of its suppliers, contractors and vendors, from business integrity, human rights and labor standards to health and safety, environment, responsible sourcing and quality; plain text at https://collaborativearchitecture.com/resources/supplier-code-of-conduct/index.md' + '\n- [Sustainability Framework](https://collaborativearchitecture.com/resources/sustainability-framework/): the studio policy on sustainability: design longevity, the extended design cycle, integrity over appearance, climate and resources, vernacular intelligence, craft and livelihoods, and place and people; plain text at https://collaborativearchitecture.com/resources/sustainability-framework/index.md', 1, 'llms ef')
 put('llms.txt', lt)
 lf = rd(os.path.join(L, 'llms-full.txt'))
 i = lf.index(f'<!-- {ORIGIN}/resources/ethical-framework/ -->'); j = lf.index('<!-- ', i + 10)
 blk = lambda slug, md: f'<!-- {ORIGIN}/resources/{slug}/ -->\n\n{md}\n---\n\nPage: {ORIGIN}/resources/{slug}/\nCollaborative Architecture, Mumbai and Riyadh: {ORIGIN}/\n\n---\n\n'
-lf = lf[:i] + blk('ethical-framework', ef_md) + blk('sustainability-framework', sf_md) + lf[j:]
+lf = lf[:i] + blk('ethical-framework', ef_md) + blk('sustainability-framework', sf_md) + blk('supplier-code-of-conduct', sc_md) + lf[j:]
 put('llms-full.txt', lf)
 
 # ------------------------------------------------------------------ version

@@ -251,3 +251,15 @@ def to_blocks(d, only=None):
             mg.append(b)
         s['b'] = mg
     return d
+
+
+def public(d, drop=()):
+    """the public web page of a policy leaves out its forms (fill-in fields, and the annexures and sign-off that are forms);
+    the PDF in Resources keeps them (review of 17 December 2026)"""
+    keep = []
+    for sec in d['sections']:
+        if any(sec['t'].lower().startswith(x.lower()) or sec['n'] == x for x in drop): continue
+        sec['b'] = [b for b in sec['b'] if b[0] != 'fill']
+        keep.append(sec)
+    d['sections'] = keep
+    return d

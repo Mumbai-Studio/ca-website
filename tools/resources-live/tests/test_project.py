@@ -38,13 +38,24 @@ async def run(pw):
         codes[g] = await issue(p, 'Test ' + g, em, g)
     inv = [m for m in mails() if m['to'] == 'pc@client.com']
     ok('invitation names Project Resources · Client and its sign-in address', inv and 'Project Resources · Client' in inv[-1]['body'] and '/resources/access/#project-client' in inv[-1]['body'], inv[-1]['body'] if inv else '')
+    cinv = [m for m in mails() if m['to'] == 'cl@client.com']
+    ok('Project Resources codes are valid 7 days; Client Resources codes 24 hours', inv and '(valid 7 days)' in inv[-1]['subject'] and 'valid for 7 days' in inv[-1]['body'] and cinv and '(valid 24 hours)' in cinv[-1]['subject'], (inv[-1]['subject'] if inv else '', cinv[-1]['subject'] if cinv else ''))
     await p.screenshot(path=f'{SH}/d-issued.png')
 
     # public visitor: landing, hub, gate
     c2 = await b.new_context(viewport={'width': 1440, 'height': 900}); q = await c2.new_page(); watch(q)
     await q.goto(B + '/resources/'); await q.wait_for_timeout(500)
-    doors = await q.eval_on_selector_all('.doors a', 'a => a.map(x => x.textContent)')
-    ok('landing: Project Resources between Consultant and Studio Resources', doors[1:] == ['Client Resources', 'Consultant Resources', 'Project Resources', 'Studio Resources'], doors)
+    pubs = await q.eval_on_selector_all('nav[aria-label=Public] > *', 'a => a.map(x => [x.tagName, x.textContent, x.getAttribute("href")])')
+    ok('Resources page: public list (Mapping Preview as a title only)', pubs == [['A', 'Collaborative Methods', '/resources/collaborative-methods/'], ['SPAN', 'Mapping Preview', None], ['A', 'Sustainability Framework', '/resources/sustainability-framework/'], ['A', 'Supplier Code of Conduct and Responsible Procurement Policy', '/resources/supplier-code-of-conduct/']], pubs)
+    await q.goto(B + '/resources/supplier-code-of-conduct/'); await q.wait_for_timeout(400)
+    t = await q.inner_text('main'); lk = await q.eval_on_selector_all('.pol-ix a', 'a => a.map(x => x.getAttribute("href"))')
+    ok('Supplier Code page: public, without its forms (no fill-in fields, no A2 schedule, no sign-off)', await q.locator('.pol-fill, .ef-fill').count() == 0 and 'Schedule of limits' not in t.split('Contents')[1][:3000] and '#section-a2' not in await q.inner_html('main') and await q.locator('#section-acknowledgement').count() == 0, lk)
+    ok('Supplier Code page: links only to the public pages', lk == ['/resources/ethical-framework/', '/resources/sustainability-framework/'], lk)
+    await q.goto(B + '/resources/sustainability-framework/'); await q.wait_for_timeout(400)
+    ok('Sustainability page: the 15.1 fields are left out', 'Sustainability lead' not in await q.inner_text('main'))
+    await q.goto(B + '/resources/'); await q.wait_for_timeout(300)
+    doors = await q.eval_on_selector_all('nav[aria-label=Restricted] a', 'a => a.map(x => x.textContent)')
+    ok('landing: Project Resources between Consultant and Studio Resources', doors == ['Client Resources', 'Consultant Resources', 'Project Resources', 'Studio Resources'], doors)
     await q.screenshot(path=f'{SH}/d-landing.png')
     await q.goto(B + '/resources/access/#project'); await q.wait_for_selector('.quads'); await q.screenshot(path=f'{SH}/d-hub.png')
     ok('hub: four areas', [x.strip() for x in await q.eval_on_selector_all('.quads b', 'a => a.map(x => x.textContent)')] == ['Client', 'Consultant', 'Contracting Agency', 'Supplier / Vendor'])

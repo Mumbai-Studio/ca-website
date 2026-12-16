@@ -89,19 +89,20 @@ Object.keys(PROJ).forEach(function (g) {
    are those the server lists for the section. */
 var INNER = { pclient: 'pclient2', pcons: 'pcons2' }, INNER_OF = {};
 Object.keys(INNER).forEach(function (g) { var k = INNER[g]; INNER_OF[k] = g; G[k] = { name: 'Restricted', short: G[g].short + ' · Restricted', route: G[g].route, parent: 'project', sub: PR, mail: G[g].mail + ', restricted section' }; });
+function span(g) { return PROJ[g] || INNER_OF[g] ? '7 days' : '24 hours'; }   /* Project Resources: 7 days; the other areas: 24 hours (17 December 2026) */
 function ttl(t, cls) { return '<h1 class="dsp ttl ' + (cls || '') + '"><span class="ln"><span>' + esc(t) + '</span></span></h1>'; }
 
 /* ---- views ---- */
 function form(g, light) {
   var st = g === 'studio';
   return '<form class="si" data-si="' + g + '" novalidate>' + (light ? '<h2 class="dsp si-h">Sign in</h2>' : '') +
-    (expired === g ? '<p class="err" role="alert">Your 24-hour access has ended. A new authorization from the studio is needed. Request it below.</p>' : '') +
+    (expired === g ? '<p class="err" role="alert">Your ' + (span(g) === '7 days' ? '7-day' : '24-hour') + ' access has ended. A new authorization from the studio is needed. Request it below.</p>' : '') +
     '<label><span>Email</span><input type="email" name="e" placeholder="' + (st ? 'Enter your collaborativearchitecture.com email' : 'Enter your registered email') + '" autocomplete="email" enterkeyhint="next" required></label>' +
     '<label><span>' + (st ? 'Password' : 'Access code') + '</span><input type="' + (st ? 'password' : 'text') + '" class="code" name="c" placeholder="' + (st ? 'Enter the studio password' : 'Enter your access code') + '" autocomplete="' + (st ? 'current-password' : 'off') + '" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required></label>' +
     '<p class="err" data-err hidden role="alert"></p>' +
     '<button class="sbtn" type="submit">Sign in</button>' +
     (st ? '<p class="note">For the studio’s team, with a collaborativearchitecture.com email address.</p></form>'
-        : '<p class="note">Access is valid for 24 hours from authorization. <a href="mailto:' + COORD + '?subject=' + encodeURIComponent((G[g].mail || 'Resources') + ': access request') + '">Request access or a new authorization</a></p></form>');
+        : '<p class="note">Access is valid for ' + span(g) + ' from authorization. <a href="mailto:' + COORD + '?subject=' + encodeURIComponent((G[g].mail || 'Resources') + ': access request') + '">Request access or a new authorization</a></p></form>');
 }
 function gate(g) {
   var o = G[g];
@@ -189,7 +190,7 @@ function issue() {
   tone('ink', 'ink');
   var me = esc(S.studio.e), o, v = IC || {}, val = function (k) { return v[k] ? ' value="' + esc(v[k]) + '"' : ''; };
   if (IC && IC.code) {
-    o = '<div class="ico" id="ic-out"><div class="icc" role="status"><span class="mono">' + (INNER_OF[IC.area] ? 'Second key issued' : 'Access code issued') + '</span><b>' + esc(IC.code) + '</b><p>For ' + esc(IC.n) + ', ' + esc(AREAS[IC.area]) + '.<br><b style="display:inline;font:inherit;font-weight:600;letter-spacing:0">Valid for ' + (INNER_OF[IC.area] ? '7 days' : '24 hours') + ', until ' + esc(until(IC.until)) + '.</b></p></div>' +
+    o = '<div class="ico" id="ic-out"><div class="icc" role="status"><span class="mono">' + (INNER_OF[IC.area] ? 'Second key issued' : 'Access code issued') + '</span><b>' + esc(IC.code) + '</b><p>For ' + esc(IC.n) + ', ' + esc(AREAS[IC.area]) + '.<br><b style="display:inline;font:inherit;font-weight:600;letter-spacing:0">Valid for ' + span(IC.area) + ', until ' + esc(until(IC.until)) + '.</b></p></div>' +
       (INNER_OF[IC.area] ? '<p>It opens the restricted section only together with the person’s access code for ' + esc(AREAS[INNER_OF[IC.area]]) + ', signed in with the same email. Issue that code too if they do not hold a current one.</p>' : '') +
       (IC.sent ? '<p>The invitation with this code has been sent to <b>' + esc(IC.m) + '</b>, with a copy to you at ' + me + '.</p>'
                : '<p class="err" role="alert">The invitation email could not be sent. Please pass the code on to ' + esc(IC.m) + ' yourself, and tell ' + COORD + '.</p>') +
@@ -197,7 +198,7 @@ function issue() {
       '<p class="icn">The code is shown here once. It is not kept in readable form on the site. If the email lands in the person’s spam folder, pass the code on from your copy.</p>' +
       '<p><button type="button" class="box" data-ic-new>Issue another code</button></p></div>';
   } else {
-    o = '<div class="ico" id="ic-out"><h3>What happens when you generate</h3><ol><li>The system creates a random 12-character code. Nobody chooses or types it.</li><li>The invitation with the code goes to the person’s email, with a copy (Cc) to you at ' + me + '. It carries the code only, never a document.</li><li>A notice with the code and the person’s full details goes to ' + COORD + '.</li><li>The code is valid for 24 hours from the moment it is issued, and is shown here on screen so you can pass it on if the email lands in spam.</li></ol><p class="icn">Before generating, check that the person is a known contact on the project or enquiry and that the email belongs to their organization. A new code for the same person and area cancels the earlier one.</p><p class="icn">Each area has its own code. A code for Client or Consultant Resources does not open Project Resources, and a code for one Project Resources area opens that area only.</p><p class="icn">A second key opens the restricted section inside Project Resources · Client or · Consultant. It is valid for 7 days and works only together with the person’s access code for that part, for the same email.</p></div>';
+    o = '<div class="ico" id="ic-out"><h3>What happens when you generate</h3><ol><li>The system creates a random 12-character code. Nobody chooses or types it.</li><li>The invitation with the code goes to the person’s email, with a copy (Cc) to you at ' + me + '. It carries the code only, never a document.</li><li>A notice with the code and the person’s full details goes to ' + COORD + '.</li><li>The code is valid from the moment it is issued: 7 days for Project Resources and its second keys, 24 hours for the other areas. It is shown here on screen so you can pass it on if the email lands in spam.</li></ol><p class="icn">Before generating, check that the person is a known contact on the project or enquiry and that the email belongs to their organization. A new code for the same person and area cancels the earlier one.</p><p class="icn">Each area has its own code. A code for Client or Consultant Resources does not open Project Resources, and a code for one Project Resources area opens that area only.</p><p class="icn">A second key opens the restricted section inside Project Resources · Client or · Consultant. It is valid for 7 days and works only together with the person’s access code for that part, for the same email.</p></div>';
   }
   return '<section class="pg"><p class="mono" style="color:var(--crimson)">Studio Resources · Studio only</p>' + ttl('Issue access code') +
     '<div class="icw"><form class="ic" data-ic novalidate>' + who('studio') +
