@@ -1,5 +1,7 @@
 <?php
-/* Collaborative Architecture · the restricted areas of Resources (Client, Architect on Record, Consultants, Studio)
+/* Collaborative Architecture · the restricted areas of Resources (Client, Architect on Record, Consultants, Project Resources: Client,
+   Consultant, Contracting Agency, Supplier / Vendor, and Studio). Every area has its own access codes: a code opens only the area it
+   was issued for (Project Resources, 16 December 2026).
    One program for the sign-in, the access codes, the documents and the records. It uses the form handlers' shared code (lib.php)
    and their private folder. Rules: the studio's access protocol, final rules of 5 December 2026.
 
@@ -11,8 +13,12 @@ declare(strict_types=1);
 require __DIR__ . '/lib.php';
 date_default_timezone_set('Asia/Kolkata');
 
-const RES_AREAS = ['client' => 'Client Resources', 'aor' => 'Architect on Record / Resident Architect', 'cons' => 'Consultants / Research Collaborators', 'studio' => 'Studio Resources'];
-const RES_HASH  = ['client' => 'client', 'aor' => 'architect-on-record', 'cons' => 'consultants', 'studio' => 'studio'];
+const RES_AREAS = ['client' => 'Client Resources', 'aor' => 'Architect on Record / Resident Architect', 'cons' => 'Consultants / Research Collaborators',
+    'pclient' => 'Project Resources · Client', 'pcons' => 'Project Resources · Consultant', 'pcontr' => 'Project Resources · Contracting Agency', 'psupp' => 'Project Resources · Supplier / Vendor',
+    'studio' => 'Studio Resources'];
+const RES_HASH  = ['client' => 'client', 'aor' => 'architect-on-record', 'cons' => 'consultants',
+    'pclient' => 'project-client', 'pcons' => 'project-consultant', 'pcontr' => 'project-contracting-agency', 'psupp' => 'project-supplier', 'studio' => 'studio'];
+const RES_ISSUE = ['client', 'aor', 'cons', 'pclient', 'pcons', 'pcontr', 'psupp'];   // the areas a studio member can issue a code for
 const RES_CODE_HOURS = 24;          // an access code, and the access it gives
 const RES_IDLE = 1800;              // a session ends after 30 minutes without activity
 const RES_STUDIO_HOURS = 12;        // a studio session, at most
@@ -219,7 +225,8 @@ if ($a === 'check') {
 
 if ($a === 'state') {
     $out = []; foreach (res_session() as $g => $v) $out[$g] = ['e' => $v['e'], 'until' => $v['exp'] * 1000];
-    $docs = []; foreach (res_manifest() as $id => $d) { if (array_intersect(array_keys($out), (array) $d['areas'])) $docs[$id] = ['pages' => (int) $d['pages'], 'areas' => $d['areas'], 'title' => (string) $d['title'], 'code' => (string) ($d['code'] ?? ''), 'wide' => !empty($d['wide'])]; }   // only what this visitor's areas hold
+    $docs = []; foreach (res_manifest() as $id => $d) { if (array_intersect(array_keys($out), (array) $d['areas'])) $docs[$id] = ['pages' => (int) $d['pages'], 'areas' => $d['areas'], 'title' => (string) $d['title'], 'code' => (string) ($d['code'] ?? ''), 'wide' => !empty($d['wide'])]
+        + (isset($d['skip']) ? ['skip' => array_map('intval', (array) $d['skip'])] : []) + (isset($d['links']) ? ['links' => (object) $d['links']] : []); }   // only what this visitor's areas hold
     ca_json(200, ['ok' => true, 'areas' => (object) $out, 'docs' => (object) $docs, 'now' => time() * 1000]);
 }
 
@@ -263,7 +270,7 @@ if ($a === 'issue') {
     if ($p['n'] === '' || $p['o'] === '' || $p['p'] === '') ca_json(422, ['ok' => false, 'error' => 'Enter the person’s name, organization and the project or enquiry.']);
     if (!filter_var($p['e'], FILTER_VALIDATE_EMAIL)) ca_json(422, ['ok' => false, 'error' => 'Enter the person’s work email.']);
     if (preg_match('/^(info|office|admin|contact|hello|mail|sales|enquiry|enquiries|support|team)@/', $p['e'])) ca_json(422, ['ok' => false, 'error' => 'Codes are issued to named individuals only, not to shared mailboxes such as info@ or office@.']);
-    if (!in_array($p['g'], ['client', 'aor', 'cons'], true)) ca_json(422, ['ok' => false, 'error' => 'Choose the area this person may enter.']);
+    if (!in_array($p['g'], RES_ISSUE, true)) ca_json(422, ['ok' => false, 'error' => 'Choose the area this person may enter.']);
     if (ca_field('k', 5) !== '1') ca_json(422, ['ok' => false, 'error' => 'Confirm that you have checked the person and their email.']);
     $r = res_issue($p, $me['e']);
     ca_json(200, ['ok' => true, 'code' => $r['code'], 'until' => $r['exp'] * 1000, 'at' => $r['at'] * 1000, 'sent' => $r['sent'], 'told' => $r['told'], 'by' => $me['e'], 'notify' => $cfg['notify']]);

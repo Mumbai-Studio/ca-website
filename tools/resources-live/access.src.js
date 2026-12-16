@@ -7,7 +7,8 @@ var app = $('#app'), hdr = $('#hdr'), API = '/api/resources.php', COORD = 'enqui
 var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 if (!app || !window.fetch) return;
 
-var S = {}, PAGES = {}, ready = false, expired = '', IC = null, SD = {};
+var S = {}, PAGES = {}, SKIP = {}, LINKS = {}, ready = false, expired = '', IC = null, SD = {}, WANT = '';
+try { WANT = sessionStorage.getItem('ca-res-want') || ''; } catch (e) {}
 function inside(g) { return !!(S[g] && S[g].until > Date.now()); }
 function until(t) { var d = new Date(t); return d.toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'long', year: 'numeric' }); }
 function api(a, data) {
@@ -21,7 +22,7 @@ function refresh() {
     if (!j.ok) return;
     var was = Object.keys(S).filter(inside), now = j.areas || {};
     was.forEach(function (g) { if (!now[g] && g !== 'studio') expired = g; });
-    S = now; SD = {}; Object.keys(j.docs || {}).forEach(function (k) { PAGES[k] = j.docs[k].pages; if (j.docs[k].areas.indexOf('studio') > -1) SD[k] = j.docs[k]; }); ready = true;
+    S = now; SD = {}; Object.keys(j.docs || {}).forEach(function (k) { PAGES[k] = j.docs[k].pages; if (j.docs[k].skip) SKIP[k] = j.docs[k].skip; if (j.docs[k].links) LINKS[k] = j.docs[k].links; if (j.docs[k].areas.indexOf('studio') > -1) SD[k] = j.docs[k]; }); ready = true;
   });
 }
 
@@ -47,6 +48,31 @@ var DOCS = {
   'consultants-framework': { g: 'cons', id: 'consultants', t: 'Consultants’ Engagement Framework', sub: 'CA – COLLAB – VOL II' },
   'consultants-ethics': { g: 'cons', id: 'ethics', t: EF, sub: 'CA – ETHICS' }
 };
+/* Project Resources (16 December 2026): four areas, each opened only by an access code issued for that area; a Client or
+   Consultant Resources code does not open them, and a code for one of them does not open another */
+var PR = 'Project Resources', PARENT = { consultant: 'Consultant Resources', project: PR };
+var PDOC = {
+  rev: { id: 'dd-revision', t: 'Design Revision & Specification Register', sub: 'CA – DD – VOL I' },
+  sa: { id: 'dd-samples-a', t: 'ID Sample, Prototype, Mock-up Submission (Abridged)', sub: 'CA – DD – VOL IIIA' },
+  sd: { id: 'dd-samples-d', t: 'ID Sample, Prototype, Mock-up Submission (Detailed)', sub: 'CA – DD – VOL III' },
+  vr: { id: 'dd-variation', t: 'Construction Phase Variation & Specification Control', sub: 'CA – DD – VOL II' },
+  ef: { id: 'ethics', t: EF, sub: 'CA – POL – VOL I' },
+  sfs: { id: 'sustain', t: 'Sustainability Framework Statement', sub: 'CA – POL – VOL IIA' },
+  scc: { id: 'supplier', t: 'Supplier Code of Conduct / Responsible Procurement Policy', sub: 'CA – POL – VOL IIIA' },
+  sff: { id: 'sustain-forms', t: 'Sustainability Framework: Project Forms', sub: 'CA – POL – VOL IIB' },
+  rpf: { id: 'supplier-forms', t: 'Responsible Procurement Forms', sub: 'CA – POL – VOL IIIB' }
+};
+var PROJ = { pclient: ['Client', 'project-client', ['rev', 'sa', 'sd', 'vr']], pcons: ['Consultant', 'project-consultant', ['rev', 'sa', 'sd', 'vr']],
+  pcontr: ['Contracting Agency', 'project-contracting-agency', ['sa', 'sd', 'vr']], psupp: ['Supplier / Vendor', 'project-supplier', ['sa', 'sd']] };
+Object.keys(PROJ).forEach(function (g) {
+  var p = PROJ[g], items = [];
+  [['Design Delivery', p[2]], ['Policy Statements', ['ef', 'sfs', 'scc']], ['Forms', ['sff', 'rpf']]].forEach(function (grp) {
+    items.push({ h: grp[0] });
+    grp[1].forEach(function (k) { var d = PDOC[k], r = p[1] + '-' + d.id; items.push({ t: d.t, view: r, dl: d.id }); DOCS[r] = { g: g, id: d.id, t: d.t, sub: d.sub }; });
+  });
+  G[g] = { name: p[0], short: PR + ' · ' + p[0], route: p[1], parent: 'project', sub: PR, items: items, mail: 'Project Resources (' + p[0] + ')' };
+});
+['client-ethics', 'architect-on-record-ethics', 'consultants-ethics'].forEach(function (k) { DOCS[k].sub = 'CA – POL – VOL I'; });
 function ttl(t, cls) { return '<h1 class="dsp ttl ' + (cls || '') + '"><span class="ln"><span>' + esc(t) + '</span></span></h1>'; }
 
 /* ---- views ---- */
@@ -59,7 +85,7 @@ function form(g, light) {
     '<p class="err" data-err hidden role="alert"></p>' +
     '<button class="sbtn" type="submit">Sign in</button>' +
     (st ? '<p class="note">For the studio’s team, with a collaborativearchitecture.com email address.</p></form>'
-        : '<p class="note">Access is valid for 24 hours from authorization. <a href="mailto:' + COORD + '?subject=Resources%3A%20access%20request">Request access or a new authorization</a></p></form>');
+        : '<p class="note">Access is valid for 24 hours from authorization. <a href="mailto:' + COORD + '?subject=' + encodeURIComponent((G[g].mail || 'Resources') + ': access request') + '">Request access or a new authorization</a></p></form>');
 }
 function gate(g) {
   var o = G[g];
@@ -70,7 +96,7 @@ function gate(g) {
       '<div class="pb cr"><span class="mono lab">Public</span><nav class="doors"><a href="/resources/collaborative-methods/">Collaborative Methods</a></nav><hr class="rule"><span class="mono lab">Restricted | Private access</span>' + form(g) + '</div></section>';
   }
   tone('white', 'ink');
-  return '<section class="rs gate"><div class="pa cr"><p class="mono sub">' + SUBT + '</p>' + ttl(o.name, 's') + '<a class="back" href="#consultant">← Consultant Resources</a></div>' +
+  return '<section class="rs gate"><div class="pa cr"><p class="mono sub">' + (o.sub || SUBT) + '</p>' + ttl(o.name, 's') + '<a class="back" href="#' + o.parent + '">← ' + PARENT[o.parent] + '</a></div>' +
     '<div class="pb wh"><span class="mono lab" style="color:var(--concrete)">Restricted | Private access</span>' + form(g, 1) + '</div></section>';
 }
 function who(g) { return '<p class="mono who"><span>Signed in · ' + esc(S[g].e) + '</span>' + (g === 'studio' ? '' : '<span>Access valid until ' + esc(until(S[g].until)) + '</span>') + '<button type="button" data-out="' + g + '">Sign out</button></p>'; }
@@ -80,8 +106,9 @@ function list(g) {
     var ks = Object.keys(SD).sort(function (a, b) { return SD[a].title < SD[b].title ? -1 : 1; });
     items = items.concat(ks.length ? ks.map(function (k) { return { t: SD[k].title, view: 'studio-' + k, dl: k }; }) : [{ t: 'Studio documents', tbs: 1 }]);
   }
-  return '<section class="rs"><div class="pa cr"><p class="mono sub">' + SUBT + '</p>' + ttl(o.name, o.parent ? 's' : '') + (o.parent ? '<a class="back" href="#consultant">← Consultant Resources</a>' : '<a class="back" href="/resources/">← Resources</a>') + '</div>' +
-    '<div class="pb wh">' + who(g) + '<ul class="items">' + items.map(function (i) {
+  return '<section class="rs"><div class="pa cr"><p class="mono sub">' + (o.sub || SUBT) + '</p>' + ttl(o.name, o.parent ? 's' : '') + (o.parent ? '<a class="back" href="#' + o.parent + '">← ' + PARENT[o.parent] + '</a>' : '<a class="back" href="/resources/">← Resources</a>') + '</div>' +
+    '<div class="pb wh">' + who(g) + '<ul class="items' + (o.parent === 'project' ? ' grp-l' : '') + '">' + items.map(function (i) {
+      if (i.h) return '<li class="grp"><h2>' + esc(i.h) + '</h2></li>';
       var acts = i.tbs ? '<span class="box tbs">To be supplied</span>' : (i.dl ? '<button type="button" class="box" data-dl="' + i.dl + '" data-g="' + g + '">Download</button>' : '');
       return '<li><h3>' + (i.view ? '<a href="#' + i.view + '">' + esc(i.t) + '</a>' : esc(i.t)) + '</h3>' + (acts ? '<div class="acts">' + acts + '</div>' : '') + '</li>';
     }).join('') + '</ul></div></section>';
@@ -92,6 +119,19 @@ function consultant() {
     '<div class="pb wh halves"><a href="#architect-on-record"><b>Architect on Record /<br>Resident Architect</b><span class="mono">Restricted | Sign in →</span></a>' +
     '<a href="#consultants"><b>Consultants /<br>Research Collaborators</b><span class="mono">Restricted | Sign in →</span></a></div></section>';
 }
+function project() {
+  tone('white', 'ink');
+  return '<section class="rs"><div class="pa cr"><p class="mono sub">' + SUBT + '</p>' + ttl(PR) +
+    (WANT ? '<p class="mono gwn">Restricted document · Sign in with the access code issued to you to open it.</p>' : '') + '<a class="back" href="/resources/">← Resources</a></div>' +
+    '<div class="pb wh halves quads">' + Object.keys(PROJ).map(function (g) { return '<a href="#' + PROJ[g][1] + '"><b>' + esc(PROJ[g][0]) + '</b><span class="mono">' + (inside(g) ? 'Signed in · Open →' : 'Restricted | Sign in →') + '</span></a>'; }).join('') + '</div></section>';
+}
+/* a link from a document's index (Related document index): through the sign-in, never straight to a file */
+function gateway(r) {
+  var id = r.slice(4), ks = Object.keys(DOCS).filter(function (k) { return DOCS[k].id === id; }), hit = ks.filter(function (k) { return inside(DOCS[k].g); })[0];
+  if (hit) { want(''); go(hit); return ''; }
+  want(ks.length ? id : ''); go('project'); return '';
+}
+function want(id) { WANT = id; try { if (id) sessionStorage.setItem('ca-res-want', id); else sessionStorage.removeItem('ca-res-want'); } catch (e) {} }
 function doc(r) {
   var d = DOCS[r] || { g: 'studio', id: r.slice(7), t: (SD[r.slice(7)] || {}).title || '', sub: (SD[r.slice(7)] || {}).code || '', cap: !!(SD[r.slice(7)] || {}).wide }, g = d.g, o = G[g];
   if (g === 'studio' && inside(g) && !SD[d.id]) { go('studio'); return ''; }
@@ -99,14 +139,17 @@ function doc(r) {
   tone('white', 'ink');
   var n = PAGES[d.id] || 0, a = [], i, pt;
   for (i = 1; i <= n; i++) {
-    if (!d.cap && (i === 2 || (d.id === 'ethics' && i === n))) continue;   /* the quote page is not shown on the web pages (the capability statement keeps it); the Ethical Framework also leaves out its red last page, the site's footer closing the page; both stay in the PDFs */
+    if (SKIP[d.id] ? SKIP[d.id].indexOf(i) > -1 : (!d.cap && (i === 2 || (d.id === 'ethics' && i === n)))) continue;   /* each document's web view leaves out the pages listed with it (cover, quote page, back page: 16 December 2026); older documents: the quote page, and the capability statement keeps it; all stay in the PDFs */
     pt = !d.cap || i === 1;
-    a.push('<img' + (pt ? ' class="pt"' : '') + ' src="' + API + '?a=page&amp;g=' + g + '&amp;d=' + d.id + '&amp;p=' + i + '" alt="' + esc(d.t) + ', sheet ' + i + '" loading="' + (i < 3 ? 'eager' : 'lazy') + '" width="' + (d.cap ? (i === 1 ? 761 : 1521) : 910) + '" height="' + (d.cap ? 1076 : 1287) + '">');
+    var im = '<img' + (pt ? ' class="pt"' : '') + ' src="' + API + '?a=page&amp;g=' + g + '&amp;d=' + d.id + '&amp;p=' + i + '" alt="' + esc(d.t) + ', sheet ' + i + '" loading="' + (a.length < 2 ? 'eager' : 'lazy') + '" width="' + (d.cap ? (i === 1 ? 761 : 1521) : 910) + '" height="' + (d.cap ? 1076 : 1287) + '">';
+    var lk = (LINKS[d.id] || {})[i];
+    a.push(lk ? '<span class="pgl' + (pt ? ' pt' : '') + '">' + im + lk.map(function (l) { return '<a href="#doc-' + esc(l[4]) + '" title="' + esc(l[5] || '') + '" style="left:' + l[0] + '%;top:' + l[1] + '%;width:' + l[2] + '%;height:' + l[3] + '%"><span class="vh">' + esc(l[5] || '') + '</span></a>'; }).join('') + '</span>' : im);
   }
-  return '<section class="rs doc"><div class="pa cr"><p class="mono sub">' + SUBT + '</p>' + ttl(d.t, 's') + '<a class="back" href="#' + o.route + '">← ' + esc(o.short || o.name) + '</a></div>' +
+  return '<section class="rs doc"><div class="pa cr"><p class="mono sub">' + (o.sub || SUBT) + '</p>' + ttl(d.t, 's') + '<a class="back" href="#' + o.route + '">← ' + esc(o.short || o.name) + '</a></div>' +
     '<div class="pb wh"><div class="dbar"><span class="mono">' + esc(d.sub) + '</span><button type="button" class="box" data-dl="' + d.id + '" data-g="' + g + '">Download</button></div><div class="dv pages" tabindex="0">' + a.join('') + '</div><span class="mono scue" aria-hidden="true">Scroll</span></div></section>';
 }
-var AREAS = { client: 'Client Resources', aor: 'Architect on Record / Resident Architect', cons: 'Consultants / Research Collaborators' };
+var AREAS = { client: 'Client Resources', aor: 'Architect on Record / Resident Architect', cons: 'Consultants / Research Collaborators',
+  pclient: 'Project Resources · Client', pcons: 'Project Resources · Consultant', pcontr: 'Project Resources · Contracting Agency', psupp: 'Project Resources · Supplier / Vendor' };
 function issue() {
   if (!inside('studio')) { go('studio'); return ''; }
   tone('ink', 'ink');
@@ -119,7 +162,7 @@ function issue() {
       '<p class="icn">The code is shown here once. It is not kept in readable form on the site. If the email lands in the person’s spam folder, pass the code on from your copy.</p>' +
       '<p><button type="button" class="box" data-ic-new>Issue another code</button></p></div>';
   } else {
-    o = '<div class="ico" id="ic-out"><h3>What happens when you generate</h3><ol><li>The system creates a random 12-character code. Nobody chooses or types it.</li><li>The invitation with the code goes to the person’s email, with a copy (Cc) to you at ' + me + '. It carries the code only, never a document.</li><li>A notice with the code and the person’s full details goes to ' + COORD + '.</li><li>The code is valid for 24 hours from the moment it is issued, and is shown here on screen so you can pass it on if the email lands in spam.</li></ol><p class="icn">Before generating, check that the person is a known contact on the project or enquiry and that the email belongs to their organization. A new code for the same person and area cancels the earlier one.</p></div>';
+    o = '<div class="ico" id="ic-out"><h3>What happens when you generate</h3><ol><li>The system creates a random 12-character code. Nobody chooses or types it.</li><li>The invitation with the code goes to the person’s email, with a copy (Cc) to you at ' + me + '. It carries the code only, never a document.</li><li>A notice with the code and the person’s full details goes to ' + COORD + '.</li><li>The code is valid for 24 hours from the moment it is issued, and is shown here on screen so you can pass it on if the email lands in spam.</li></ol><p class="icn">Before generating, check that the person is a known contact on the project or enquiry and that the email belongs to their organization. A new code for the same person and area cancels the earlier one.</p><p class="icn">Each area has its own code. A code for Client or Consultant Resources does not open Project Resources, and a code for one Project Resources area opens that area only.</p></div>';
   }
   return '<section class="pg"><p class="mono" style="color:var(--crimson)">Studio Resources · Studio only</p>' + ttl('Issue access code') +
     '<div class="icw"><form class="ic" data-ic novalidate>' + who('studio') +
@@ -133,8 +176,9 @@ function issue() {
     '<a class="back" href="#studio">← Studio Resources</a></section>';
 }
 var ROUTES = { client: function () { return gate('client'); }, consultant: consultant, 'architect-on-record': function () { return gate('aor'); }, consultants: function () { return gate('cons'); },
-  studio: function () { return gate('studio'); }, 'studio-issue': issue };
-Object.keys(DOCS).forEach(function (k) { ROUTES[k] = function () { return doc(k); }; });
+  studio: function () { return gate('studio'); }, 'studio-issue': issue, project: project };
+Object.keys(PROJ).forEach(function (g) { ROUTES[PROJ[g][1]] = function () { return gate(g); }; });
+Object.keys(DOCS).forEach(function (k) { ROUTES[k] = function () { return doc(k); }; ROUTES['doc-' + DOCS[k].id] = function () { return gateway('doc-' + DOCS[k].id); }; });
 
 function tone(l, r) { hdr.style.setProperty('--hl', l === 'white' ? '#fff' : 'var(--ink)'); hdr.style.setProperty('--hr', r === 'white' ? '#fff' : 'var(--ink)'); hdr.setAttribute('data-l', l); hdr.setAttribute('data-r', r); }
 function sdoc(r) { return r.indexOf('studio-') === 0 && /^[a-z0-9-]{1,40}$/.test(r.slice(7)) && !ROUTES[r]; }
@@ -143,7 +187,9 @@ function go(r) { if (location.hash !== '#' + r) location.replace('#' + r); else 
 var first = true;
 function render() {
   if (!ready) return;
-  var r = route(), h = ROUTES[r] ? ROUTES[r]() : doc(r);
+  var r = route();
+  if (WANT && r !== 'project' && r.indexOf('doc-') !== 0 && !Object.keys(PROJ).some(function (g) { return PROJ[g][1] === r; })) want('');   /* the notice of a restricted document stays only on the way to its sign-in */
+  var h = ROUTES[r] ? ROUTES[r]() : doc(r);
   if (!h) return;
   app.innerHTML = h; window.scrollTo(0, 0);
   if (window.matchMedia('(max-width:860px)').matches) { var st = app.querySelector('.rs'), ft = st ? st.firstElementChild : null, one = ft && ft.classList.contains('cr') ? 'white' : 'ink'; if (st) tone(one, one); }
@@ -172,7 +218,9 @@ document.addEventListener('submit', function (ev) {
     api('signin', { g: g, e: e, c: c }).then(function (j) {
       busy(f, false);
       if (!j.ok) { er.textContent = j.error || 'Sign-in did not work. Please try again.'; er.hidden = false; return; }
-      S[g] = j.area; expired = ''; refresh().then(render);
+      S[g] = j.area; expired = '';
+      var w = WANT && Object.keys(DOCS).filter(function (k) { return DOCS[k].id === WANT && DOCS[k].g === g; })[0];
+      refresh().then(function () { if (w) { want(''); go(w); } else render(); });
     });
     return;
   }
