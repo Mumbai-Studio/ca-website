@@ -12,13 +12,18 @@ On top of 2026-12-10-combined1 (live). Usage: project1.py <live copy: upload/ an
 - Footer of every page: "Sustainability framework" below "Ethical framework", opening /resources/sustainability-framework/.
 - /resources/ethical-framework/: the new text; the header gets its white bar when it comes back on scrolling up (it had none).
 - The Related document index links to the documents through the sign-in only (#doc-<id>), on the pages, in the web view and
-  in the Ethical Framework PDF."""
+  in each studio policy PDF."""
 import sys, os, re, json, shutil, hashlib, subprocess, glob, html
 import pymupdf
 from PIL import Image
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
 import policy_pages as PP
 LIVE, SRC, OUT = sys.argv[1:4]
+SRC2 = sys.argv[4] if len(sys.argv) > 4 else SRC          # the issued studio policies (final, 16 December 2026)
+import pdf_policy as PDFP
+def source(k):
+    f = os.path.join(SRC2, k + '-src.pdf')
+    return f if k in ('sfs', 'sff', 'scc', 'rpf') and os.path.isfile(f) else os.path.join(SRC, k + '-src.pdf')
 VERSION = os.environ.get('VERSION', '2026-12-16-project1'); TODAY = '2026-12-16'
 ORIGIN = 'https://collaborativearchitecture.com'
 rd = lambda p: open(p, encoding='utf-8').read()
@@ -57,37 +62,49 @@ for keep in ('capability', 'enquiry', 'aor', 'consultants'):      # unchanged: c
 new_man = {k: man[k] for k in ('capability', 'enquiry')}
 work = os.path.join(OUT, 'work'); shutil.rmtree(work, ignore_errors=True); os.makedirs(work)
 
-def index_links(doc):
-    """the Related document index of a studio policy: each listed volume other than the document itself, as a link over its
-    row's document name: [page, x0, y0, x1, y1, id, name] in PDF points. Columns are found from the table's own headings."""
+def index_links(doc, own=''):
+    """the document index tables of a studio policy (Related document index, Document index, Related studio documents): each
+    listed volume other than the document itself, as a link over its row's document name: [page, x0, y0, x1, y1, id, name]
+    in PDF points. Columns come from the table's own heading row (VOLUME, DOCUMENT, RELEVANCE; or VOLUME / DOCUMENT, RELEVANCE,
+    where each cell reads "CA – POL – VOL I · Ethical Framework")."""
     out = []
     for pno, p in enumerate(doc):
-        t = re.sub(r'\s', '', p.get_text()).upper()
-        if 'RELATEDDOCUMENTINDEX' not in t: continue
-        ws = p.get_text('words')
-        rel = [w for w in ws if w[4].upper() == 'RELEVANCE']
-        if not rel: continue
-        hd = {w[4].upper(): w for w in ws if w[4].upper() in ('VOLUME', 'DOCUMENT', 'RELEVANCE') and abs(w[1] - rel[0][1]) < 3}   # the table's heading row
-        if len(hd) < 3: continue
-        xd, xr, ytop = hd['DOCUMENT'][0], hd['RELEVANCE'][0], hd['DOCUMENT'][3]
-        rows = sorted([w for w in ws if w[4] == 'VOL' and w[0] < xd and w[1] > ytop], key=lambda w: w[1])
-        for k, v in enumerate(rows):
-            tok = [w for w in ws if abs(w[1] - v[1]) < 3 and v[2] < w[0] < v[2] + 30]
-            if not tok: continue
-            vol = 'CA – POL – VOL ' + tok[0][4]; id = VOLID.get(vol)
-            y1 = rows[k + 1][1] - 2 if k + 1 < len(rows) else v[3] + 30
-            name = [w for w in ws if xd - 2 <= w[0] < xr - 2 and v[1] - 4 <= w[1] < y1]
-            label = ' '.join(w[4] for w in sorted(name, key=lambda w: (round(w[1]), w[0])))
-            if not id or not name or 'THIS DOCUMENT' in label.upper(): continue
-            out.append([pno + 1, min(w[0] for w in name) - 2, min(w[1] for w in name) - 2, max(w[2] for w in name) + 2, max(w[3] for w in name) + 2, id, label])
+        ws = p.get_text('words'); right = p.rect.width - 40
+        for hv in [w for w in ws if w[4] == 'VOLUME']:
+            row = [w for w in ws if abs(w[1] - hv[1]) < 3]
+            hdoc = [w for w in row if w[4] == 'DOCUMENT' and w[0] > hv[0]]
+            if not hdoc: continue
+            split = hdoc[0][0] - hv[2] < 30                     # "VOLUME / DOCUMENT" in one column
+            rel = [w for w in row if w[4] == 'RELEVANCE']
+            xr = rel[0][0] if rel else right; xd = None if split else hdoc[0][0]; ytop = hv[3]
+            vols = sorted([w for w in ws if w[4] == 'VOL' and w[1] > ytop and w[0] < (xr if split else xd)
+                           and any(x[4] == 'POL' and abs(x[1] - w[1]) < 3 and x[0] < w[0] for x in ws)], key=lambda w: w[1])
+            rows = []
+            for v in vols:
+                if rows and v[1] - rows[-1][1] > 60: break
+                rows.append(v)
+            for k, v in enumerate(rows):
+                tok = [w for w in ws if abs(w[1] - v[1]) < 3 and v[2] < w[0] < v[2] + 30]
+                if not tok: continue
+                vol = 'CA – POL – VOL ' + tok[0][4]; id = VOLID.get(vol)
+                y1 = rows[k + 1][1] - 4 if k + 1 < len(rows) else v[3] + 26
+                if split:
+                    dot = [w for w in ws if abs(w[1] - v[1]) < 3 and w[4] == '·' and w[0] < xr]
+                    if not dot: continue
+                    name = [w for w in ws if (abs(w[1] - v[1]) < 3 and dot[0][2] < w[0] < xr - 2) or (v[1] + 6 < w[1] < y1 and w[0] < xr - 2)]
+                else:
+                    name = [w for w in ws if xd - 2 <= w[0] < xr - 2 and v[1] - 4 <= w[1] < y1]
+                label = ' '.join(w[4] for w in sorted(name, key=lambda w: (round(w[1]), w[0])))
+                if not id or not name or 'THIS DOCUMENT' in label.upper() or vol == own: continue
+                out.append([pno + 1, min(w[0] for w in name) - 2, min(w[1] for w in name) - 2, max(w[2] for w in name) + 2, max(w[3] for w in name) + 2, id, label])
     return out
 
 for id, d in DOCS.items():
     o = os.path.join(PV, id); os.makedirs(o)
-    src = os.path.join(SRC, d['k'] + '-src.pdf'); pre = os.path.join(work, id + '.pdf'); shutil.copyfile(src, pre)
+    src = source(d['k']); pre = os.path.join(work, id + '.pdf'); shutil.copyfile(src, pre)
     links = []
-    if id == 'ethics':      # the Related document index: links into the sign-in, in the PDF itself (16 December 2026)
-        dd = pymupdf.open(pre); links = index_links(dd)
+    if d['code'] in VOLID:      # the document index tables: links into the sign-in, in the PDF itself (16 December 2026)
+        dd = pymupdf.open(pre); links = index_links(dd, d['code'])
         for l in links:
             dd[l[0] - 1].insert_link({'kind': pymupdf.LINK_URI, 'from': pymupdf.Rect(l[1:5]), 'uri': f'{ORIGIN}/resources/access/#doc-{l[5]}'})
         dd.save(pre + '.l.pdf', garbage=3, deflate=True); dd.close(); os.replace(pre + '.l.pdf', pre)
@@ -110,7 +127,7 @@ for id, d in DOCS.items():
     # link rectangles on the sheets, in % of the page (the viewer draws them over the picture)
     W, H = doc[0].rect.width, doc[0].rect.height
     lk = {}
-    for l in index_links(doc) if id == 'ethics' else []:
+    for l in index_links(doc, d['code']) if d['code'] in VOLID else []:
         lk.setdefault(str(l[0]), []).append([round(l[1] / W * 100, 2), round(l[2] / H * 100, 2), round((l[3] - l[1]) / W * 100, 2), round((l[4] - l[2]) / H * 100, 2), l[5], l[6]])
     new_man[id] = {'title': d['title'], 'code': d['code'], 'areas': d['areas'], 'pages': n, 'skip': skip, 'file': 'file.pdf', 'name': d['name'], 'type': 'application/pdf', 'size': size,
                    'sha256': hashlib.sha256(open(pdf, 'rb').read()).hexdigest()}
@@ -139,8 +156,8 @@ for f in sorted(glob.glob(os.path.join(L, '**', '*.html'), recursive=True)):
     if EFLI in t: pages[rel] = sub(t, EFLI, EFLI + SFLI, 1, rel)
 
 # ------------------------------------------------------------------ the two policy pages
-def policy_page(base, slug, docx_path, eyebrow, title, desc, crumb):
-    d = PP.build(docx_path, slug); body, md = PP.render(d, slug, eyebrow)
+def policy_page(base, slug, d, eyebrow, title, desc, crumb):
+    body, md = PP.render(d, slug, eyebrow)
     t = base; url = f'{ORIGIN}/resources/{slug}/'
     t = re.sub(r'<title>.*?</title>', f'<title>{html.escape(title)} | Collaborative Architecture</title>', t, count=1)
     t = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m.group(1) + html.escape(desc), t, count=1)
@@ -157,9 +174,9 @@ def policy_page(base, slug, docx_path, eyebrow, title, desc, crumb):
     t = t.replace(f'<li><a href="/resources/{slug}/" target="_self">Ethical framework</a></li>', EFLI) if slug != 'ethical-framework' else t
     return t, md, d
 EFBASE = pages['resources/ethical-framework/index.html']
-ef_html, ef_md, efd = policy_page(EFBASE, 'ethical-framework', os.path.join(SRC, 'ef.docx'), 'Resources · Studio Policy · CA – POL – VOL I', 'Ethical Framework',
+ef_html, ef_md, efd = policy_page(EFBASE, 'ethical-framework', PP.build(os.path.join(SRC, 'ef.docx'), 'ethical-framework'), 'Resources · Studio Policy · CA – POL – VOL I', 'Ethical Framework',
     'The Ethical Framework of Collaborative Architecture: the principles that guide how the studio accepts projects, works with its partners and delivers its work.', 'Ethical Framework')
-sf_html, sf_md, sfd = policy_page(EFBASE, 'sustainability-framework', os.path.join(SRC, 'sfs.docx'), 'Resources · Studio Policy · CA – POL – VOL IIA', 'Sustainability Framework',
+sf_html, sf_md, sfd = policy_page(EFBASE, 'sustainability-framework', PDFP.to_blocks(PDFP.build(source('sfs'))), 'Resources · Studio Policy · CA – POL – VOL IIA', 'Sustainability Framework',
     'The Sustainability Framework Statement of Collaborative Architecture: the studio’s position, principles and commitments on sustainability, from design longevity and the extended design cycle to vernacular intelligence, craft, and place and people.', 'Sustainability Framework')
 pages['resources/ethical-framework/index.html'] = ef_html; pages['resources/sustainability-framework/index.html'] = sf_html
 put('resources/ethical-framework/index.md', ef_md); put('resources/sustainability-framework/index.md', sf_md)

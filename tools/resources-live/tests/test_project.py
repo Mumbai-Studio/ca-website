@@ -85,12 +85,27 @@ async def run(pw):
     await q.click('.pgl a[href="#doc-sustain"]'); await q.wait_for_timeout(700)
     ok('signed in: an index link opens the document in the same area', await q.evaluate('location.hash') == '#project-client-sustain', await q.evaluate('location.hash'))
     await q.wait_for_selector('.dv img'); await q.wait_for_timeout(500); await q.screenshot(path=f'{SH}/d-doc-sustain.png')
+    hrefs = await q.eval_on_selector_all('.pgl a', 'a => a.map(x => x.getAttribute("href"))')
+    four = ['#doc-ethics', '#doc-sustain-forms', '#doc-supplier', '#doc-supplier-forms']
+    ok('VOL IIA (final): document index and related documents, eight links through the sign-in', hrefs == four + four, hrefs)
+    srcs = await q.eval_on_selector_all('.dv img', 'a => a.map(x => x.getAttribute("src"))'); nums = [int(re.search(r'p=(\d+)', s).group(1)) for s in srcs]
+    ok('VOL IIA (final, 36 pages): web view shows pages 3 to 35', nums[0] == 3 and nums[-1] == 35 and len(nums) == 33, nums[:2] + nums[-2:])
+    await q.goto(B + '/resources/access/#project-client-supplier'); await q.wait_for_selector('.dv img')
+    nums = [int(re.search(r'p=(\d+)', s).group(1)) for s in await q.eval_on_selector_all('.dv img', 'a => a.map(x => x.getAttribute("src"))')]
+    hrefs = await q.eval_on_selector_all('.pgl a', 'a => a.map(x => x.getAttribute("href"))')
+    ok('VOL IIIA (final, 43 pages): pages 3 to 42, four index links', nums[0] == 3 and nums[-1] == 42 and hrefs == ['#doc-ethics', '#doc-sustain', '#doc-sustain-forms', '#doc-supplier-forms'], (nums[:1], nums[-1:], hrefs))
 
     # a public visitor follows an index link from the public Ethical Framework page
     c3 = await b.new_context(viewport={'width': 1440, 'height': 900}); v = await c3.new_page(); watch(v)
     await v.goto(B + '/resources/ethical-framework/'); await v.wait_for_timeout(400)
     links = await v.eval_on_selector_all('.pol-ix a.gw', 'a => a.map(x => x.getAttribute("href"))')
     ok('public page: index links go through the sign-in', links == ['/resources/access/#doc-sustain', '/resources/access/#doc-sustain-forms', '/resources/access/#doc-supplier', '/resources/access/#doc-supplier-forms'], links)
+    await v.goto(B + '/resources/sustainability-framework/'); await v.wait_for_timeout(400)
+    links = await v.eval_on_selector_all('.pol-ix a.gw', 'a => a.map(x => x.getAttribute("href").split("#")[1])')
+    four = ['doc-ethics', 'doc-sustain-forms', 'doc-supplier', 'doc-supplier-forms']
+    ok('Sustainability Framework page: both index tables link through the sign-in, its own row marked', links == four + four and await v.locator('.pol-this').count() == 2, links)
+    ok('Sustainability Framework page: Sections 13.0 to 15.0 of the issued statement', all([await v.locator(f'#section-{n}').count() == 1 for n in (13, 14, 15)]))
+    await v.goto(B + '/resources/ethical-framework/'); await v.wait_for_timeout(400)
     await v.click('a.gw[href$="#doc-supplier"]'); await v.wait_for_selector('.quads')
     ok('public visitor: the link lands on Project Resources with the notice', await v.evaluate('location.hash') == '#project' and await v.locator('.gwn').count() == 1)
     await v.screenshot(path=f'{SH}/d-gateway.png')
@@ -101,7 +116,7 @@ async def run(pw):
     await v.goto(B + '/resources/access/#project-supplier'); await v.wait_for_selector('.items')
     ok('Supplier / Vendor: two design delivery volumes (no VOL I, no VOL II)', await v.locator('.items li:not(.grp)').count() == 7 and 'Design Revision' not in await v.inner_text('.items') and 'Construction Phase' not in await v.inner_text('.items'))
     await v.screenshot(path=f'{SH}/d-supplier-list.png', full_page=True)
-    ok('no script errors', not [e for e in errs if 'favicon' not in e], errs[:5])
+    ok('no script errors (the 401s are the wrong-code attempts above)', not [e for e in errs if 'favicon' not in e and '401' not in e], errs[:5])
     await b.close()
 
     # phones

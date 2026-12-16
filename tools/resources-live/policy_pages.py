@@ -21,7 +21,8 @@ US_WORDS = [(r'\b([Tt])owards\b', r'\1oward'), (r'\b([Nn])eighbourhood', r'\1eig
             (r'\b([Ff])avour', r'\1avor'), (r'\b([Bb])ehaviour', r'\1ehavior'), (r'\b([Cc])olour', r'\1olor'), (r'\b([Ll])abour', r'\1abor'),
             (r'\b([Pp])rogramme', r'\1rogram'), (r'\bmetres?\b', lambda m: m.group(0).replace('metre', 'meter')),
             (r'\b([Cc])entre', r'\1enter'), (r'\b([Oo])rganis', r'\1rganiz'), (r'\b([Rr])ecognis', r'\1ecogniz'), (r'\b([Cc])atalogue', r'\1atalog'),
-            (r'\b([Mm])odell', r'\1odel'), (r'\b([Tt])onnes?\b', lambda m: m.group(0)), (r'\b([Ll])icence\b', r'\1icense'), (r'\b([Dd])efence', r'\1efense')]
+            (r'\b([Mm])odell', r'\1odel'), (r'\b([Tt])onnes?\b', lambda m: m.group(0)), (r'\b([Ll])icence\b', r'\1icense'), (r'\b([Dd])efence', r'\1efense'),
+            (r'\b([Pp])ractis(e|es|ed|ing)\b', r'\1ractic\2'), (r'\b([Cc])hannell(ed|ing)\b', r'\1hannel\2')]
 KEEP = ['Al Fahidi Historical Neighbourhood', 'Environment Programme', 'UN Environment Programme', 'Development Programme']
 CHANGED = []
 def us(t):
@@ -225,6 +226,7 @@ def render(doc, page_id, eyebrow):
             elif k == 'fill': b += '<table class="pol-fill"><tbody>' + ''.join(f'<tr><th scope="row">{esc(x)}</th><td></td></tr>' for x in blk[1]) + '</tbody></table>'; mdb += ''.join(f'- {x}:\n' for x in blk[1]) + '\n'
             elif k == 'end':
                 l = blk[1]; b += '<div class="ef-end"><p class="dsp ef-nm">' + esc(l[0]) + '</p>' + ''.join(f'<p class="mono">{esc(x)}</p>' for x in l[1:]) + '</div>'; mdb += '\n'.join(l) + '\n\n'
+            elif k == 'quoteH': b += '<blockquote class="pol-q dsp">' + blk[1] + '</blockquote>'; mdb += '> ' + html.unescape(re.sub('<[^>]+>', '', blk[1])) + '\n\n'
             elif k == 'quote':
                 q = quote_html(blk[1]); b += '<blockquote class="pol-q dsp">' + ' '.join(q) + '</blockquote>'; mdb += '> ' + html.unescape(re.sub('<[^>]+>', '', ' '.join(q))) + '\n\n'
         body += f'<section class="pol" data-tone="ink,ink" id="{sid(s, i)}"><div><h2 class="hd">{esc(disp + s["t"])}</h2></div><div class="pol-b">{b}</div></section>\n'
