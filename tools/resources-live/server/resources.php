@@ -15,10 +15,16 @@ date_default_timezone_set('Asia/Kolkata');
 
 const RES_AREAS = ['client' => 'Client Resources', 'aor' => 'Architect on Record / Resident Architect', 'cons' => 'Consultants / Research Collaborators',
     'pclient' => 'Project Resources · Client', 'pcons' => 'Project Resources · Consultant', 'pcontr' => 'Project Resources · Contracting Agency', 'psupp' => 'Project Resources · Supplier / Vendor',
+    'pclient2' => 'Project Resources · Client · Restricted', 'pcons2' => 'Project Resources · Consultant · Restricted',
     'studio' => 'Studio Resources'];
 const RES_HASH  = ['client' => 'client', 'aor' => 'architect-on-record', 'cons' => 'consultants',
-    'pclient' => 'project-client', 'pcons' => 'project-consultant', 'pcontr' => 'project-contracting-agency', 'psupp' => 'project-supplier', 'studio' => 'studio'];
-const RES_ISSUE = ['client', 'aor', 'cons', 'pclient', 'pcons', 'pcontr', 'psupp'];   // the areas a studio member can issue a code for
+    'pclient' => 'project-client', 'pcons' => 'project-consultant', 'pcontr' => 'project-contracting-agency', 'psupp' => 'project-supplier',
+    'pclient2' => 'project-client', 'pcons2' => 'project-consultant', 'studio' => 'studio'];
+const RES_ISSUE = ['client', 'aor', 'cons', 'pclient', 'pcons', 'pcontr', 'psupp', 'pclient2', 'pcons2'];   // the areas a studio member can issue a code for
+/* restricted sections inside a part (17 December 2026): a second key from the studio opens one, only together with the person's
+   access code for the part and for the same email. The key is valid for 7 days; the section closes whenever the part does. */
+const RES_INNER = ['pclient2' => 'pclient', 'pcons2' => 'pcons'];
+const RES_INNER_DAYS = 7;
 const RES_CODE_HOURS = 24;          // an access code, and the access it gives
 const RES_IDLE = 1800;              // a session ends after 30 minutes without activity
 const RES_STUDIO_HOURS = 12;        // a studio session, at most
@@ -81,6 +87,9 @@ function res_session(bool $touch = true): array {
         $s = $all[$k]; $dirty = false;
         if ($now - (int) ($s['seen'] ?? 0) > RES_IDLE) { unset($all[$k]); res_put('sessions', $all); return []; }
         foreach ((array) ($s['g'] ?? []) as $g => $v) { if ((int) $v['exp'] <= $now) { unset($s['g'][$g]); $dirty = true; } }
+        foreach (RES_INNER as $in => $par) {   // a restricted section stays open only while its part is open, for the same email
+            if (isset($s['g'][$in]) && (!isset($s['g'][$par]) || $s['g'][$par]['e'] !== $s['g'][$in]['e'])) { unset($s['g'][$in]); $dirty = true; }
+        }
         if (!$s['g']) { unset($all[$k]); res_put('sessions', $all); return []; }
         if ($touch && $now - (int) $s['seen'] > 60) { $s['seen'] = $now; $dirty = true; }
         if ($dirty) { $all[$k] = $s; res_put('sessions', $all); }
@@ -97,6 +106,7 @@ function res_open(string $area, string $email, int $exp, string $cid = ''): void
     });
     res_set_cookie($tok, time() + 86400);
 }
+function res_hours(string $g): int { return isset(RES_INNER[$g]) ? RES_INNER_DAYS * 24 : RES_CODE_HOURS; }
 function res_need(string $area): array {
     $s = res_session(); if (!isset($s[$area])) ca_json(401, ['ok' => false, 'error' => 'Please sign in.', 'signin' => $area]);
     return $s[$area];
@@ -134,7 +144,7 @@ function res_norm(string $code): string { return strtoupper(preg_replace('/[^A-Z
    and the notice to the studio. Returns the record with the readable code and what was sent. */
 function res_issue(array $p, string $by, string $auto = ''): array {
     $code = res_new_code(); $now = time();
-    $rec = ['id' => bin2hex(random_bytes(5)), 'g' => $p['g'], 'e' => $p['e'], 'n' => $p['n'], 'o' => $p['o'], 'p' => $p['p'], 'by' => $by, 'at' => $now, 'exp' => $now + RES_CODE_HOURS * 3600,
+    $rec = ['id' => bin2hex(random_bytes(5)), 'g' => $p['g'], 'e' => $p['e'], 'n' => $p['n'], 'o' => $p['o'], 'p' => $p['p'], 'by' => $by, 'at' => $now, 'exp' => $now + res_hours($p['g']) * 3600,
             'h' => password_hash(res_norm($code), PASSWORD_DEFAULT), 'used' => 0, 'auto' => $auto, 'replaced' => false, 'ended' => 0, 'endby' => ''];
     res_locked(function () use ($rec, $now) {
         $all = res_get('codes');
@@ -142,12 +152,24 @@ function res_issue(array $p, string $by, string $auto = ''): array {
         $all[] = $rec; res_put('codes', $all);
     });
     $cfg = res_cfg(); $area = RES_AREAS[$rec['g']]; $until = res_when($rec['exp']);
+    if (isset(RES_INNER[$rec['g']])) {   // a second key: it opens the restricted section of a part, with the person's access code for that part
+        $par = RES_AREAS[RES_INNER[$rec['g']]];
+        $invite = "Dear " . $rec['n'] . ",\n\n" . ($auto !== '' ? "Your earlier second key expired before it was used. Here is a new one.\n\n" : '') .
+            "You have been given a second key for the restricted section of " . $par . " on collaborativearchitecture.com.\n\n" .
+            "1. Sign in to " . $par . " with your access code, as usual: " . $cfg['site'] . "/resources/access/#" . RES_HASH[$rec['g']] . "\n" .
+            "2. At the foot of the page, in the restricted section, enter this second key.\n\nEmail: " . $rec['e'] . "\nSecond key: " . $code . "\n\n" .
+            "This key is valid for 7 days, until " . $until . ". It works only together with your own access code for " . $par . ", signed in with this same email. For a new key, write to " . $cfg['notify'] . ".\n\n" .
+            "The key is for your use only. Please do not forward this email.\n\nCollaborative Architecture\n";
+        $subject = 'Your second key for Collaborative Architecture Resources (valid 7 days)';
+    } else {
+    $subject = 'Your access to Collaborative Architecture Resources (valid 24 hours)';
     $invite = "Dear " . $rec['n'] . ",\n\n" . ($auto !== '' ? "Your earlier access code expired before it was used. Here is a new one.\n\n" : '') .
         "You have been given access to " . $area . " on collaborativearchitecture.com.\n\n" .
         "Sign in: " . $cfg['site'] . "/resources/access/#" . RES_HASH[$rec['g']] . "\nEmail: " . $rec['e'] . "\nAccess code: " . $code . "\n\n" .
         "This code is valid for 24 hours, until " . $until . ". After that time it will no longer work. To sign in again, choose \"Request a new authorization\" on the sign-in page or write to " . $cfg['notify'] . ". A new code is sent once the studio has authorized it.\n\n" .
         "The code is for your use only. Please do not forward this email.\n\nCollaborative Architecture\n";
-    $sent = ca_mail([$rec['e']], 'Your access to Collaborative Architecture Resources (valid 24 hours)', $invite, $cfg['notify'], [$by]);
+    }
+    $sent = ca_mail([$rec['e']], $subject, $invite, $cfg['notify'], [$by]);
     $notice = ($auto !== '' ? "Automatic replacement: the earlier code expired unused. This is the one replacement; the next code must be issued by hand.\n\n" : '') .
         "Name: " . $rec['n'] . "\nEmail: " . $rec['e'] . "\nOrganization: " . $rec['o'] . "\nProject or enquiry: " . $rec['p'] . "\nArea: " . $area . "\nIssued by: " . $by . ($auto !== '' ? ' (automatic replacement)' : '') .
         "\nIssued: " . res_when($rec['at']) . "\nExpires: " . $until . "\nAccess code: " . $code . "\nInvitation email: " . ($sent ? 'sent' : 'NOT SENT (' . (string) ($GLOBALS['ca_mail_error'] ?? 'mail error') . '). Pass the code on by hand.') . "\n";
@@ -233,10 +255,15 @@ if ($a === 'state') {
 if ($a === 'signin') {
     $g = ca_field('g', 10); $e = strtolower(ca_line(ca_field('e', 200))); $c = ca_field('c', 200);
     if (!isset(RES_AREAS[$g])) ca_json(400, ['ok' => false, 'error' => 'Not accepted.']);
-    $bad = $g === 'studio' ? 'The email or password is not right.' : 'The email or access code is not right, or the code has expired.';
+    $bad = $g === 'studio' ? 'The email or password is not right.' : (isset(RES_INNER[$g]) ? 'The second key is not right, or it has expired.' : 'The email or access code is not right, or the code has expired.');
     if (!filter_var($e, FILTER_VALIDATE_EMAIL) || $c === '') ca_json(422, ['ok' => false, 'error' => $g === 'studio' ? 'Enter your studio email and the studio password.' : 'Enter your registered email and your access code.']);
     $keys = [hash('sha256', $g . '|' . $e), $ip];
     if (res_paused($keys)) ca_json(429, ['ok' => false, 'error' => 'Sign-in is paused for 15 minutes after several wrong attempts. Please try again later.']);
+    if (isset(RES_INNER[$g])) {   // a second key opens nothing on its own: the part must be open, with the same email
+        $par = RES_INNER[$g]; $open = res_session();
+        if (!isset($open[$par])) ca_json(401, ['ok' => false, 'error' => 'Sign in to ' . RES_AREAS[$par] . ' first, then enter the second key.', 'signin' => $par]);
+        if ($open[$par]['e'] !== $e) ca_json(403, ['ok' => false, 'error' => 'The second key works only with the email you signed in with to ' . RES_AREAS[$par] . '.']);
+    }
     if ($g === 'studio') {
         if (substr($e, -strlen('@' . $cfg['studio_domain'])) !== '@' . $cfg['studio_domain']) ca_json(403, ['ok' => false, 'error' => 'Studio Resources is open to ' . $cfg['studio_domain'] . ' email addresses only.']);
         if ($cfg['studio_password'] === '') ca_json(503, ['ok' => false, 'error' => 'The Studio sign-in is not set up yet.']);

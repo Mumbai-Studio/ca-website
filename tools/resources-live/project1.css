@@ -16,3 +16,9 @@
 .pgl a:hover,.pgl a:focus-visible{background:rgba(167,24,44,.08)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:860px){.pb.halves.quads{grid-template-rows:auto}}
+
+/* a restricted section inside a part: opened by a second key (17 December 2026) */
+.inr{margin-top:48px;padding-top:16px;border-top:1px solid var(--ink)}
+.inr-h{color:var(--crimson);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;margin:0 0 14px}
+.inr-n{margin:0 0 18px;max-width:54ch}
+.inr .si{max-width:440px}

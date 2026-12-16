@@ -22,7 +22,13 @@ function refresh() {
     if (!j.ok) return;
     var was = Object.keys(S).filter(inside), now = j.areas || {};
     was.forEach(function (g) { if (!now[g] && g !== 'studio') expired = g; });
-    S = now; SD = {}; Object.keys(j.docs || {}).forEach(function (k) { PAGES[k] = j.docs[k].pages; if (j.docs[k].skip) SKIP[k] = j.docs[k].skip; if (j.docs[k].links) LINKS[k] = j.docs[k].links; if (j.docs[k].areas.indexOf('studio') > -1) SD[k] = j.docs[k]; }); ready = true;
+    S = now; SD = {}; Object.keys(j.docs || {}).forEach(function (k) { PAGES[k] = j.docs[k].pages; if (j.docs[k].skip) SKIP[k] = j.docs[k].skip; if (j.docs[k].links) LINKS[k] = j.docs[k].links; if (j.docs[k].areas.indexOf('studio') > -1) SD[k] = j.docs[k];
+      Object.keys(INNER_OF).forEach(function (ig) {   /* a restricted section's documents: known only once the section is open */
+        if (j.docs[k].areas.indexOf(ig) < 0) return;
+        var r = G[ig].route + '-restricted-' + k; DOCS[r] = { g: ig, id: k, t: j.docs[k].title, sub: j.docs[k].code };
+        ROUTES[r] = function () { return doc(r); }; if (!ROUTES['doc-' + k]) ROUTES['doc-' + k] = function () { return gateway('doc-' + k); };
+      });
+    }); ready = true;
   });
 }
 
@@ -78,6 +84,11 @@ Object.keys(PROJ).forEach(function (g) {
   G[g] = { name: p[0], short: PR + ' · ' + p[0], route: p[1], parent: 'project', sub: PR, items: items, mail: 'Project Resources (' + p[0] + ')' };
 });
 ['client-ethics', 'architect-on-record-ethics', 'consultants-ethics'].forEach(function (k) { DOCS[k].sub = 'CA – POL – VOL I'; });
+/* restricted sections (17 December 2026): inside Project Resources · Client and · Consultant, a section that opens with a second key
+   from the studio, only together with the part's own access code and for the same email; the key is valid for 7 days. Its documents
+   are those the server lists for the section. */
+var INNER = { pclient: 'pclient2', pcons: 'pcons2' }, INNER_OF = {};
+Object.keys(INNER).forEach(function (g) { var k = INNER[g]; INNER_OF[k] = g; G[k] = { name: 'Restricted', short: G[g].short + ' · Restricted', route: G[g].route, parent: 'project', sub: PR, mail: G[g].mail + ', restricted section' }; });
 function ttl(t, cls) { return '<h1 class="dsp ttl ' + (cls || '') + '"><span class="ln"><span>' + esc(t) + '</span></span></h1>'; }
 
 /* ---- views ---- */
@@ -104,6 +115,23 @@ function gate(g) {
   return '<section class="rs gate"><div class="pa cr"><p class="mono sub">' + (o.sub || SUBT) + '</p>' + ttl(o.name, 's') + '<a class="back" href="#' + o.parent + '">← ' + PARENT[o.parent] + '</a></div>' +
     '<div class="pb wh"><span class="mono lab" style="color:var(--concrete)">Restricted | Private access</span>' + form(g, 1) + '</div></section>';
 }
+function inner(g) {
+  var k = INNER[g], h = '<div class="inr"><h2 class="mono inr-h">Restricted · Second key</h2>';
+  if (inside(k)) {
+    var ds = Object.keys(DOCS).filter(function (r) { return DOCS[r].g === k; });
+    h += '<p class="mono who"><span>Second key valid until ' + esc(until(S[k].until)) + '</span><button type="button" data-out="' + k + '">Close section</button></p>' +
+      (ds.length ? '<ul class="items">' + ds.map(function (r) { var d = DOCS[r]; return '<li><h3><a href="#' + r + '">' + esc(d.t) + '</a></h3><div class="acts"><button type="button" class="box" data-dl="' + d.id + '" data-g="' + k + '">Download</button></div></li>'; }).join('') + '</ul>'
+                 : '<p class="inr-n">No documents in this section yet.</p>');
+  } else {
+    h += '<p class="inr-n">This section opens with a second key from the studio, issued to ' + esc(S[g].e) + '. The access code for this part does not open it.</p>' +
+      '<form class="si" data-si="' + k + '" novalidate><input type="hidden" name="e" value="' + esc(S[g].e) + '">' +
+      (expired === k ? '<p class="err" role="alert">Your second key has ended. A new one from the studio is needed.</p>' : '') +
+      '<label><span>Second key</span><input type="text" class="code" name="c" placeholder="Enter your second key" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required></label>' +
+      '<p class="err" data-err hidden role="alert"></p><button class="sbtn" type="submit">Open</button>' +
+      '<p class="note">A second key is valid for 7 days, with this email only. <a href="mailto:' + COORD + '?subject=' + encodeURIComponent(G[k].mail + ': second key request') + '">Request a second key</a></p></form>';
+  }
+  return h + '</div>';
+}
 function who(g) { return '<p class="mono who"><span>Signed in · ' + esc(S[g].e) + '</span>' + (g === 'studio' ? '' : '<span>Access valid until ' + esc(until(S[g].until)) + '</span>') + '<button type="button" data-out="' + g + '">Sign out</button></p>'; }
 function list(g) {
   var o = G[g], items = o.items; tone('white', 'ink');
@@ -116,7 +144,7 @@ function list(g) {
       if (i.h) return '<li class="grp"><h2>' + esc(i.h) + '</h2></li>';
       var acts = i.tbs ? '<span class="box tbs">To be supplied</span>' : (i.dl ? '<button type="button" class="box" data-dl="' + i.dl + '" data-g="' + g + '">Download</button>' : '');
       return '<li><h3>' + (i.view ? '<a href="#' + i.view + '">' + esc(i.t) + '</a>' : esc(i.t)) + '</h3>' + (acts ? '<div class="acts">' + acts + '</div>' : '') + '</li>';
-    }).join('') + '</ul></div></section>';
+    }).join('') + '</ul>' + (INNER[g] ? inner(g) : '') + '</div></section>';
 }
 function consultant() {
   tone('white', 'ink');
@@ -154,20 +182,22 @@ function doc(r) {
     '<div class="pb wh"><div class="dbar"><span class="mono">' + esc(d.sub) + '</span><button type="button" class="box" data-dl="' + d.id + '" data-g="' + g + '">Download</button></div><div class="dv pages" tabindex="0">' + a.join('') + '</div><span class="mono scue" aria-hidden="true">Scroll</span></div></section>';
 }
 var AREAS = { client: 'Client Resources', aor: 'Architect on Record / Resident Architect', cons: 'Consultants / Research Collaborators',
-  pclient: 'Project Resources · Client', pcons: 'Project Resources · Consultant', pcontr: 'Project Resources · Contracting Agency', psupp: 'Project Resources · Supplier / Vendor' };
+  pclient: 'Project Resources · Client', pcons: 'Project Resources · Consultant', pcontr: 'Project Resources · Contracting Agency', psupp: 'Project Resources · Supplier / Vendor',
+  pclient2: 'Project Resources · Client · Restricted (second key)', pcons2: 'Project Resources · Consultant · Restricted (second key)' };
 function issue() {
   if (!inside('studio')) { go('studio'); return ''; }
   tone('ink', 'ink');
   var me = esc(S.studio.e), o, v = IC || {}, val = function (k) { return v[k] ? ' value="' + esc(v[k]) + '"' : ''; };
   if (IC && IC.code) {
-    o = '<div class="ico" id="ic-out"><div class="icc" role="status"><span class="mono">Access code issued</span><b>' + esc(IC.code) + '</b><p>For ' + esc(IC.n) + ', ' + esc(AREAS[IC.area]) + '.<br><b style="display:inline;font:inherit;font-weight:600;letter-spacing:0">Valid for 24 hours, until ' + esc(until(IC.until)) + '.</b></p></div>' +
+    o = '<div class="ico" id="ic-out"><div class="icc" role="status"><span class="mono">' + (INNER_OF[IC.area] ? 'Second key issued' : 'Access code issued') + '</span><b>' + esc(IC.code) + '</b><p>For ' + esc(IC.n) + ', ' + esc(AREAS[IC.area]) + '.<br><b style="display:inline;font:inherit;font-weight:600;letter-spacing:0">Valid for ' + (INNER_OF[IC.area] ? '7 days' : '24 hours') + ', until ' + esc(until(IC.until)) + '.</b></p></div>' +
+      (INNER_OF[IC.area] ? '<p>It opens the restricted section only together with the person’s access code for ' + esc(AREAS[INNER_OF[IC.area]]) + ', signed in with the same email. Issue that code too if they do not hold a current one.</p>' : '') +
       (IC.sent ? '<p>The invitation with this code has been sent to <b>' + esc(IC.m) + '</b>, with a copy to you at ' + me + '.</p>'
                : '<p class="err" role="alert">The invitation email could not be sent. Please pass the code on to ' + esc(IC.m) + ' yourself, and tell ' + COORD + '.</p>') +
       (IC.told ? '<p>The notice with the code and the person’s full details has gone to ' + COORD + '.</p>' : '<p class="err" role="alert">The notice to ' + COORD + ' could not be sent. Please forward the details there.</p>') +
       '<p class="icn">The code is shown here once. It is not kept in readable form on the site. If the email lands in the person’s spam folder, pass the code on from your copy.</p>' +
       '<p><button type="button" class="box" data-ic-new>Issue another code</button></p></div>';
   } else {
-    o = '<div class="ico" id="ic-out"><h3>What happens when you generate</h3><ol><li>The system creates a random 12-character code. Nobody chooses or types it.</li><li>The invitation with the code goes to the person’s email, with a copy (Cc) to you at ' + me + '. It carries the code only, never a document.</li><li>A notice with the code and the person’s full details goes to ' + COORD + '.</li><li>The code is valid for 24 hours from the moment it is issued, and is shown here on screen so you can pass it on if the email lands in spam.</li></ol><p class="icn">Before generating, check that the person is a known contact on the project or enquiry and that the email belongs to their organization. A new code for the same person and area cancels the earlier one.</p><p class="icn">Each area has its own code. A code for Client or Consultant Resources does not open Project Resources, and a code for one Project Resources area opens that area only.</p></div>';
+    o = '<div class="ico" id="ic-out"><h3>What happens when you generate</h3><ol><li>The system creates a random 12-character code. Nobody chooses or types it.</li><li>The invitation with the code goes to the person’s email, with a copy (Cc) to you at ' + me + '. It carries the code only, never a document.</li><li>A notice with the code and the person’s full details goes to ' + COORD + '.</li><li>The code is valid for 24 hours from the moment it is issued, and is shown here on screen so you can pass it on if the email lands in spam.</li></ol><p class="icn">Before generating, check that the person is a known contact on the project or enquiry and that the email belongs to their organization. A new code for the same person and area cancels the earlier one.</p><p class="icn">Each area has its own code. A code for Client or Consultant Resources does not open Project Resources, and a code for one Project Resources area opens that area only.</p><p class="icn">A second key opens the restricted section inside Project Resources · Client or · Consultant. It is valid for 7 days and works only together with the person’s access code for that part, for the same email.</p></div>';
   }
   return '<section class="pg"><p class="mono" style="color:var(--crimson)">Studio Resources · Studio only</p>' + ttl('Issue access code') +
     '<div class="icw"><form class="ic" data-ic novalidate>' + who('studio') +
@@ -218,7 +248,7 @@ document.addEventListener('submit', function (ev) {
   var f = ev.target.closest('[data-si]'), er, g, e, c;
   if (f) {
     ev.preventDefault(); g = f.getAttribute('data-si'); e = f.elements.e.value.trim(); c = f.elements.c.value.trim(); er = f.querySelector('[data-err]');
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) || !c) { er.textContent = g === 'studio' ? 'Enter your studio email and the studio password.' : 'Enter your registered email and your access code.'; er.hidden = false; return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) || !c) { er.textContent = g === 'studio' ? 'Enter your studio email and the studio password.' : INNER_OF[g] ? 'Enter your second key.' : 'Enter your registered email and your access code.'; er.hidden = false; return; }
     busy(f, true);
     api('signin', { g: g, e: e, c: c }).then(function (j) {
       busy(f, false);
@@ -248,7 +278,7 @@ document.addEventListener('submit', function (ev) {
 });
 document.addEventListener('click', function (ev) {
   var t = ev.target, a;
-  if ((a = t.closest('[data-out]'))) { var g = a.getAttribute('data-out'); api('signout', { g: g }).then(function () { delete S[g]; if (g === 'studio') IC = null; render(); }); return; }
+  if ((a = t.closest('[data-out]'))) { var g = a.getAttribute('data-out'); api('signout', { g: g }).then(function () { delete S[g]; if (INNER[g]) delete S[INNER[g]]; if (g === 'studio') IC = null; render(); }); return; }
   if ((a = t.closest('[data-dl]'))) {
     a.disabled = true;
     api('ticket', { g: a.getAttribute('data-g'), d: a.getAttribute('data-dl') }).then(function (j) {

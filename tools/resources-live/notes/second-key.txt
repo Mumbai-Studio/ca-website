@@ -1,0 +1,13 @@
+Restricted sections inside Project Resources (second key), branch second-key, 17 December 2026
+
+Ready, not yet in a patch. To release: merge second-key into resources-draft, set the version in project1.py, build, run
+tests/test_project.py and tests/test_second_key.py (the second needs a test document listed for area pclient2), pack, send.
+
+What it does
+- Project Resources · Client and · Consultant each get a restricted section at the foot of the part's document list.
+- It opens with a second key issued by the studio (Issue access code: "... · Restricted (second key)").
+- The key is valid for 7 days, for the email it was issued to, and works only while that person is signed in to the part
+  with their own access code (same email). On its own it opens nothing; a key for one section does not open the other.
+- The server enforces it (api/resources.php: RES_INNER, res_session drops a section whose part is not open for the same email).
+- The section is empty until documents are listed for area pclient2 or pcons2 in the manifest (DOCS in project1.py, areas=[...]).
+- Host: uploads files as usual. No change to config.php or any setting.
