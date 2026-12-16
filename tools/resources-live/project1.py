@@ -217,7 +217,7 @@ R = 'resources/index.html'
 # public documents under Collaborative Methods (17 December 2026); Mapping Preview: title only until its document comes
 pages[R] = sub(pages[R], '<nav class="doors" aria-label="Public"><a href="/resources/collaborative-methods/">Collaborative Methods</a></nav>',
                '<nav class="doors pubs" aria-label="Public"><a href="/resources/collaborative-methods/">Collaborative Methods</a><span class="tbs-d">Mapping Preview</span>'
-               '<a href="/resources/sustainability-framework/">Sustainability Framework</a><a href="/resources/supplier-code-of-conduct/">Supplier Code of Conduct and Responsible Procurement Policy</a></nav>', 1, R)
+               '<a href="/resources/sustainability-framework/">Sustainability Framework</a><a href="/resources/supplier-code-of-conduct/">Supplier Code of Conduct and <br>Responsible Procurement Policy</a></nav>', 1, R)
 pages[R] = sub(pages[R], '<a href="/resources/access/#consultant" rel="nofollow">Consultant Resources</a>',
                '<a href="/resources/access/#consultant" rel="nofollow">Consultant Resources</a><a href="/resources/access/#project" rel="nofollow">Project Resources</a>', 1, R)
 # every Resources page names the new stylesheet; the sign-in page the new stylesheet and script
