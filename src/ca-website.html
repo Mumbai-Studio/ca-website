@@ -2594,8 +2594,17 @@ C.sectors = [
       {"d": "2008 Jul", "t": "Elemente", "s": "wrap-3", "u": "/press/features/2008-07-elemente-studio-feature.pdf", "pdf": 1},
     ] },
   {
+    k: "cultural-and-historical-assets",
+    n: "Cultural and Historical Assets",
+    stmt: "Extending the significance of each place",
+    img: "img/sectors/cultural-and-historical-assets",   // 23 December 2026 (Mujib): thumbnail for the time being, from historical_Assets.pdf (January upload to follow)
+    title: "Cultural and historical assets and heritage conservation",
+    desc: "Research-led conservation and sensitive intervention for historic sites by Collaborative Architecture: Urnes Stave Heritage Center and Musi River Regeneration.",
+    lede: "The Studio approaches culturally significant, historically layered, and archaeologically sensitive sites through research-led conservation and sensitive contemporary intervention. Working across archaeological landscapes and historic settlements, the practice seeks to balance preservation with contextual development, ensuring that new interventions respect and extend the historical, material, and cultural significance of each place.",
+    quote: null, items: ["urnes-stave-heritage-center", "musi-eco-corridor"], cards: {}, jump: ["projects"], persp: [], press: [] },
+  {
     k: "real-estate-and-developers",
-    n: "Real Estate and Developers",
+    n: "Real Estate Developments",   // 23 December 2026 (Mujib): renamed from Real Estate and Developers; address, search title and description unchanged
     stmt: "Design that strengthens a development’s brand",
     img: "img/legend/p01",
     title: "Design for real estate developers",
@@ -5432,7 +5441,7 @@ const meta = p => [place(p), yrShown(p) ? p.year : '', statusOf(p)].filter(Boole
 const yearOrStatus = p => (yrShown(p) && p.year) || statusOf(p);
 const card = p => `<a class="card" href="#p-${esc(p.slug)}"><div class="im" ${bg(p.card, true, `${p.title}, ${p.city || p.country}`)}></div><b>${esc(p.title)}</b><span>${esc(p.city || p.country)}${yrShown(p) && p.year ? ' · ' + fl(p.year) : ''}</span></a>`;
 const tbc = LIVE ? '' : 'Page in a later draft';
-const stubCard = k => { const x = (C.stubs || {})[k]; if (!x || !x.img) return ''; // 23 November 2026 (Mujib): no blank boxes in Related projects return `<div class="card off"><div class="im${x.img ? '' : ' none'}" ${x.img ? bg(x.img, true, `${x.t}, ${x.p}`) : ''}>${x.img ? '' : `<span>${esc(x.t)}</span>`}</div><b>${esc(x.t)}</b><span>${esc([x.p, /^(19|20)\d\d/.test(String(x.y || '')) ? '' : x.y].filter(Boolean).join(' · '))}</span><span class="soon mono">${tbc}</span></div>`; };
+const stubCard = k => { const x = (C.stubs || {})[k]; if (!x || !x.img) return ''; /* 23 November 2026 (Mujib): no blank boxes in Related projects */ return `<div class="card off"><div class="im${x.img ? '' : ' none'}" ${x.img ? bg(x.img, true, `${x.t}, ${x.p}`) : ''}>${x.img ? '' : `<span>${esc(x.t)}</span>`}</div><b>${esc(x.t)}</b><span>${esc([x.p, /^(19|20)\d\d/.test(String(x.y || '')) ? '' : x.y].filter(Boolean).join(' · '))}</span><span class="soon mono">${tbc}</span></div>`; };
 const relCard = k => bySlug[k] ? card(bySlug[k]) : stubCard(k);
 /* draft 2.7: light emphasis in Studio copy, ***bold italic***, **bold**, *italic* */
 const emd = t => esc(t).replace(/\*\*\*(.+?)\*\*\*/g, '<b><i>$1</i></b>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
@@ -6315,11 +6324,11 @@ function sectorPage(x) {
   const L = x.items.map(k => bySlug[k]).filter(Boolean);
   const html = `
   <section class="xh" data-tone="light"><p class="mono crumb"><a href="#expertise">Expertise</a> / ${esc(x.n)}</p><h1 class="dsp d-l" style="margin-top:14px">${esc(x.n)}</h1><p class="hd stmt">${esc(x.stmt)}</p><p class="lede sx-i">${fl(x.lede)}</p>
-    <p class="mono sx-j">${(x.jump || Object.keys(SXJ)).map(j => `<a href="#sx-${j}">${SXJ[j]}</a>`).join('<span aria-hidden="true">·</span>')}</p>
+    ${x.items.length ? `<p class="mono sx-j">${(x.jump || Object.keys(SXJ)).map(j => `<a href="#sx-${j}">${SXJ[j]}</a>`).join('<span aria-hidden="true">·</span>')}</p>` : ''}
     ${x.quote ? `<div class="qt sx-q"><q>${esc(x.quote[0])}</q><cite class="mono">${fl(x.quote[1])}</cite></div>` : ''}</section>
   <section class="wrap sx" id="sx-projects" data-tone="light"><h2 class="mono sx-l">Projects</h2><div class="sx-g">${L.map(p => sxCard(p, x)).join('')}</div></section>
-  <section class="wrap sx" id="sx-perspectives" data-tone="light"><h2 class="mono sx-l">Perspectives</h2><div class="sx-qa">${x.persp.map(([h, t]) => `<div><h3 class="hd">${esc(h)}</h3><p>${fl(t)}</p></div>`).join('')}</div></section>
-  <section class="wrap sx" id="sx-press" data-tone="light"><h2 class="mono sx-l">In the press</h2><div class="sx-pr">${x.press.map(sxPress).join('')}</div></section>
+  ${x.persp.length ? `<section class="wrap sx" id="sx-perspectives" data-tone="light"><h2 class="mono sx-l">Perspectives</h2><div class="sx-qa">${x.persp.map(([h, t]) => `<div><h3 class="hd">${esc(h)}</h3><p>${fl(t)}</p></div>`).join('')}</div></section>` : ''}
+  ${x.press.length ? `<section class="wrap sx" id="sx-press" data-tone="light"><h2 class="mono sx-l">In the press</h2><div class="sx-pr">${x.press.map(sxPress).join('')}</div></section>` : ''}
   <section class="wrap" data-tone="light" style="padding-top:clamp(60px,7vw,100px);padding-bottom:80px"><p class="mono" style="margin-bottom:14px">Other sectors</p>${C.sectors.filter(o => o !== x).map(o => sxRow(o, 'xo')).join('')}</section>`;
   return { html, title: x.n, nav: 'expertise', init: () => xiHover() };
 }
