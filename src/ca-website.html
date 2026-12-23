@@ -6954,20 +6954,24 @@ function recHover() {
   const bgs = $$('.rec .bgs div');
   $$('.rrow').forEach(r => { const f = () => { const t = bgs.find(b => b.dataset.i === r.dataset.i); if (t) { loadBg(t); bgs.forEach(b => b.classList.toggle('on', b === t)); } }; r.addEventListener('mouseenter', f); r.addEventListener('focus', f); });
 }
+/* 23 December 2026 (Mujib: "the image animation when the mouse hovers on the titles is gone"): each pointer decides for itself. A Surface used
+   with a mouse reports a touch screen only, so asking the device once (FINE) switched the picture off; a mouse, trackpad or pen now shows it on
+   every device, a finger never does. xiOn: the title under the mouse on such a device; it alone is crimson (xonScan) */
+let xiEsc = 0, xiOn = null;
 function xiHover(sel = '.xi', exact) {
-  if (!FINE) return;
   const c = $('#cimg');
   // WCAG 1.4.13 (approved 5 Nov 2026): Escape hides the picture; it shows again when the pointer enters another row
-  if (!c.dataset.esc) { c.dataset.esc = '1'; document.addEventListener('keydown', e => { if (e.key === 'Escape' && c.classList.contains('on')) c.classList.remove('on'); }); }
+  if (!xiEsc) { xiEsc = 1; c.dataset.esc = '1'; document.addEventListener('keydown', e => { if (e.key === 'Escape' && c.classList.contains('on')) c.classList.remove('on'); }); }
   $$(sel).forEach(a => {
     if (!a.dataset.img) return;
     // 3 November 2026 (UI audit): the picture is placed at the pointer as it appears, not where it was last shown (a row scrolling in under a
     // still pointer showed it at its old place, or in the screen's corner, until the mouse moved)
     const place = e => { c.style.transform = `translate(${Math.min(e.clientX + 24, innerWidth - c.offsetWidth - 12)}px,${Math.max(12, Math.min(e.clientY - c.offsetHeight / 2, innerHeight - c.offsetHeight - 12))}px)`; };
-    a.addEventListener('mouseenter', e => { const b = a.dataset.img.startsWith('bands:') ? C.expertise.find(x => x.k === a.dataset.img.slice(6)) : null;
+    a.addEventListener('pointerenter', e => { if (e.pointerType === 'touch') return; if (!FINE) { xiOn = a; xonQ(); }
+      const b = a.dataset.img.startsWith('bands:') ? C.expertise.find(x => x.k === a.dataset.img.slice(6)) : null;
       c.classList.toggle('bands', !!b); c.innerHTML = b ? bands3(b) : ''; c.style.backgroundImage = b ? 'none' : `url('${jpg(a.dataset.img)}')`; place(e); c.classList.add('on'); });
-    a.addEventListener('mouseleave', () => c.classList.remove('on'));
-    a.addEventListener('mousemove', place);
+    a.addEventListener('pointerleave', () => { c.classList.remove('on'); if (xiOn) { xiOn = null; xonQ(); } });
+    a.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') place(e); });
   });
 }
 function nsInit() {
@@ -7535,6 +7539,7 @@ function xonScan() {
   xonF = 0; const L = $$('#app .xi'); if (!L.length || CAP) return;
   const vh = innerHeight, f = vh * 0.45; let best = null, bd = Infinity;
   for (const a of L) { const r = a.getBoundingClientRect(); if (!r.height || r.bottom < vh * 0.1 || r.top > vh * 0.9) continue; const d = Math.abs((r.top + r.bottom) / 2 - f); if (d < bd) { bd = d; best = a; } }
+  if (xiOn && xiOn.isConnected) best = xiOn;
   for (const a of L) a.classList.toggle('xon', a === best);
 }
 function xonQ() { if (!xonF) xonF = requestAnimationFrame(xonScan); }
